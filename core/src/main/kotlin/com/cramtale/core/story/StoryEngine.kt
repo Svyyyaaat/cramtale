@@ -154,7 +154,7 @@ enum class PassageLength(
     /** longer than this (characters, spaces aside) and the passage goes back to be cut */ val maxChars: Int,
 ) {
     SHORT("Short", "about 100–200 Japanese characters; a quiet beat can be a few lines", 8, 3.5, 2, 260),
-    NORMAL("Normal", "about 150–350 Japanese characters; a quiet beat can be much shorter", 15, 6.0, 3, 420),
+    NORMAL("Normal", "about 150–300 Japanese characters, about ten short lines; a quiet beat can be much shorter", 15, 6.0, 3, 380),
     LONG("Long", "about 300–550 Japanese characters, still ending at the player's decision", 25, 10.0, 6, 650),
 }
 
@@ -178,8 +178,8 @@ class StoryEngine(
     val settings: Settings = Settings(),
 ) {
     data class Settings(
-        val unknownLimit: Double = 0.03,
-        val length: String = "about 150–350 Japanese characters; a quiet beat can be much shorter",
+        val unknownLimit: Double = 0.025,
+        val length: String = "about 150–300 Japanese characters, about ten short lines; a quiet beat can be much shorter",
         val firmStyleRules: Boolean = false,
         val chapterTurns: Int = 30,
         /** Away longer than this, and the next turn starts a new session (off-screen moves, new beats). */
@@ -189,7 +189,7 @@ class StoryEngine(
         /** Review words to aim for in a passage (fewer is fine when the scene doesn't take them). */
         val aimWords: Int = 3,
         /** a passage longer than this (characters, spaces aside) is sent back to be cut */
-        val maxChars: Int = 420,
+        val maxChars: Int = 380,
     )
 
     val prompts = Prompts(dir).also { runCatching { StylePresets.upgrade(dir) } }
@@ -710,7 +710,7 @@ class StoryEngine(
             // the dice themselves, so the story's history can show them
             .apply { t.roll?.let { r -> put("dice", JSONArray(r.dice)).put("modifier", r.modifier).put("outcome", r.outcome.name)
                 .put("rollAction", t.rollAction ?: "") } }
-            .put("place", s.place).put("present", JSONArray(s.present)).put("observable", t.observable)
+            .put("place", s.place).put("present", JSONArray(s.present)).put("observable", t.observable).put("intents", t.intents ?: "")
             .put("corrections", JSONArray(t.corrections.map { it.toJson() }))
             .put("checks", JSONArray(t.draft.checks.map { "${it.name}: ${if (it.passed) "ok" else it.detail}" }))
             .put("versions", t.drafts.size)
@@ -1224,6 +1224,9 @@ class StoryEngine(
                 "memory" to state.memoryOf(name, s.present + s.place).joinToString("\n") { memoryLine(it) }.ifEmpty { "nothing yet" },
                 "recent" to sceneSoFar(turns, name, s.place), "around" to around.joinToString("\n") { "- $it" }.ifEmpty { "- nothing in particular" },
                 "attempt" to effect,
+                // what they themselves meant to do lately: a request or question already made isn't made again
+                "already" to turns.takeLast(3).mapNotNull { o -> o.optString("intents").lines().firstOrNull { it.startsWith("- $name:") }
+                    ?.substringAfter("does: ", "")?.takeIf { it.isNotBlank() } }.joinToString("\n") { "- $it" }.ifEmpty { "- nothing yet" },
             )), listOf(Msg(Role.USER, "What does $name do next?")), schema = INTENT_SCHEMA, maxTokens = 3000)) }.getOrNull()
             // a failed call leaves that person to the writer's judgement rather than failing the turn
             if (o == null) "- $name: (undecided)" else

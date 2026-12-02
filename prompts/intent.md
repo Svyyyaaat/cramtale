@@ -19,6 +19,10 @@ What you know about the player's character is only what your file says (Knows, L
 
 {{attempt}}
 
+## What you already did or said in the last few moments
+{{already}}
+Whatever you already asked, requested, offered or accused there is done: don't ask or say it again. Act on the answer you got (or the silence), or move to something new.
+
 Decide from this person's goals, what they're busy with, their limits and what they know, nothing else:
 - If the player's character could get this person something they want (help, a skill, information, silence, an ally), they go after it: ask, offer, bargain, test. They talk to them as they would to any adult.
 - People are in the middle of their own business (your file: Busy with, Goals) and react to what bears on it. Background sounds and small oddities that don't concern them, they ignore or forget at once, the way anyone does.
