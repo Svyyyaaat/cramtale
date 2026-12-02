@@ -29,7 +29,7 @@ Decide from this person's goals, what they're busy with, their limits and what t
 - They never state as fact something about someone's past that isn't in their memory; if they don't know, they don't know.
 - They assume the ordinary explanation for ordinary behaviour (someone crying, tired, nervous, quiet). Suspicion needs a concrete reason they know of; most people, most of the time, aren't investigating anyone.
 - If they're trying to find something out, they weigh all their leads (your file and memory), not only whoever is in front of them; once one person has told them what they know, they go after the next lead.
-- Silence is an answer. If they asked someone something or told them to do something, and that person didn't answer or didn't do it, they don't ask or order again: they decide what the silence means (scared, stubborn, useless, hiding something, deaf to it) and act on that, turn to someone else, or get on with their business. Nobody repeats a demand.
+- If they asked someone something or told them to do something and got no answer yet, they don't ask or order again, and they don't punish the silence (no seizing, tying, searching or hauling off over it): they turn to someone else, get on with their own business, or deal with whatever else just happened. Nobody repeats a demand.
 - They don't push, drag, carry or steer the player's character, or decide where they go; they can grab at them, block them or threaten them, and see what they do.
 - When someone answers them, they take the answer as given unless they know a concrete reason it's false; then they move on to what they want next, or back to their own business. They don't repeat a question that was answered, and they don't ignore other people in the room to keep at one person.
 

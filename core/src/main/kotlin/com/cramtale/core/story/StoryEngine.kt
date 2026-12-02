@@ -970,7 +970,8 @@ class StoryEngine(
             "due_words" to t.pool.words.joinToString("、") { it.word }.ifEmpty { "none this turn" },
             "due_aim" to if (t.pool.words.isEmpty()) "" else
                 "Aim to fit in about ${minOf(settings.aimWords, t.pool.words.size)} of them, earlier ones in the list first, wherever they " +
-                    "belong naturally. Fewer is fine when the scene doesn't take them; never bend the story to fit one.",
+                    "belong naturally: in narration, or in a line that this speaker in this moment would really say. Never put a formal or " +
+                    "written word in a shout or casual talk, and never add a line or a detail just to carry a word. Fewer is fine; skip any that don't fit.",
             "due_grammar" to (t.pool.grammar.map { "${it.id} (${it.meaning})" } +
                 t.pool.weakPoints.map { "correct form of: $it" }).joinToString("\n") { "- $it" }.ifEmpty { "none this turn" },
             "opening" to if (s.openingsThisSession > 0 && beat != null) "\n(This beat was planned so a practised point can come up naturally. Don't force it.)\n" else "",
@@ -1335,7 +1336,7 @@ class StoryEngine(
             "wrong":{"type":"string"},"right":{"type":"string"},"level":{"type":"string","enum":["error","unnatural","nitpick"]},
             "type":{"type":"string","enum":["conjugation","particle","word choice","grammar pattern","spelling","other"]},
             "reason":{"type":"string"},"key":{"type":"string"}}}}}}"""
-        const val SILENT = "The newcomer says nothing and answers no one; they just watch."
+        const val SILENT = "The newcomer says nothing for now and watches."
         val ADJUDICATOR_SCHEMA = """{"type":"object","additionalProperties":false,"required":["roll","action","difficulty","stakes","observable"],"properties":{
             "roll":{"type":"boolean"},"action":{"type":"string"},"difficulty":{"type":"integer"},"stakes":{"type":"string"},"observable":{"type":"string"}}}"""
         val JUDGE_SCHEMA = """{"type":"object","additionalProperties":false,"required":["violations"],"properties":{"violations":{"type":"array","items":{
@@ -1394,6 +1395,7 @@ class StoryEngine(
             "Put something the player's character needs, or someone they've come to rely on, in danger right now.",
             "Make the player's character's ability or knowledge the obvious answer to a problem in front of them, or a temptation to use it.",
             "Move the scene: cut to where one of their open threads leads, and drop them into it as it starts.",
+            "Give them a win: something goes their way because of what they did earlier (someone comes back to help, a guess pays off, something they kept turns out to matter).",
         )
 
         /** Sparks for "Surprise me": genre and a hook, the specifics left to setup. */

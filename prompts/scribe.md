@@ -14,7 +14,7 @@ Each change is an object with the fields `op`, `a`, `b`, `list`, `n` (always all
 - `beat_done`: the current beat has played out.
 - `thread`: something now open that the player's character knows about and could act on: a lead, an offer, a question they want answered, a promise made to or by them, a threat they've seen. `a` = one line in English, concrete. Not things only others know.
 - `close_thread`: `a` = id of an open thread (below) that was settled, answered or lost.
-- `player_fact`: the player's message stated something about their own character that the story hadn't settled (their past, a skill, something they carry, someone they know, where they're from) and the passage went along with it. `a` = the fact, one line in English. It is now true for the rest of the story.
+- `player_fact`: the player's message stated something about their own character that the story hadn't settled (their past, a skill, something they carry, someone they know, where they're from, their name) and the passage went along with it. `a` = the fact, one line in English. It is now true for the rest of the story.
 - `extra`: someone new appeared on the page who will likely be back (a named guest, a clerk). `a` = name as written, `b` = one line: who they are, what they want, their manner.
 - `promote`: one of the "Others" now matters to the story (they have their own aim in it, or the player keeps dealing with them). `a` = name, `b` = their full file in markdown with sections Goals, Busy with, Limits, Secrets, Knows, Attitude, under 150 words; `Knows` only what they could know from their line and what they saw.
 
