@@ -358,7 +358,7 @@ class StoryControllerTest {
     }
 
     @Test
-    fun `the You are card waits for an older sheet to be split, and an edited taste becomes your default`() {
+    fun `the You section waits for an older sheet to be split, and an edited taste becomes your default`() {
         val c = controller()
         File(c.dir, "state").mkdirs()
         File(c.dir, "state/player.md").writeText("ユウト is a student who fell onto Whale Town. Unbeknownst to him, every use sinks the whale.\n")

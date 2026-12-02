@@ -572,7 +572,8 @@ class StoryController(
         // the list changes on the main thread, and a card answered meanwhile isn't put back
         val inPassage = (engine?.pending?.pool ?: pool).words.map { it.noteId }.toSet()
         val cards = flashcards.pick(snap, inPassage).sortedBy { if (it.isNew) 1 else 0 }
-        main.post { study.clear(); study.addAll(cards.filter { !excluded(it) }) }
+        val graded = gradedToday()
+        main.post { study.clear(); study.addAll(cards.filter { !excluded(it, graded) }) }
         ankiNote = if (snap.cards.isEmpty()) "Nothing is due in Anki right now: this is reading practice." else null
     }
 
@@ -582,11 +583,19 @@ class StoryController(
      * Left out of the story's reviews and grading: a card answered as a flashcard today, or a NEW card
      * you said you already know (once it's a review card in Anki it's woven in again).
      */
-    private fun excluded(c: com.cramtale.core.review.DueCard) =
-        flashcards.answeredToday(c.ref) || (c.isNew && c.ref.noteId in knownNew)
+    private fun excluded(c: com.cramtale.core.review.DueCard, graded: Set<String> = gradedToday()) =
+        flashcards.answeredToday(c.ref) || (c.isNew && c.ref.noteId in knownNew) || c.ref.key in graded
+
+    /**
+     * Cards already read in a passage today (Anki's day). While grading is a dry run Anki still has them due,
+     * and offering them again would put the same word in every passage.
+     */
+    private fun gradedToday(): Set<String> = runCatching {
+        gradeLog.since(GradeLog.ankiDayStart()).map { "${it.optLong("noteId")}:${it.optInt("ord")}" }.toSet()
+    }.getOrDefault(emptySet())
 
     /** The snapshot as it stands now: answers given during the wait apply to the passage being graded. */
-    private fun withoutExcluded(s: DueSnapshot) = DueSnapshot(s.cards.filter { !excluded(it) }, s.takenAt, s.unknownNotes)
+    private fun withoutExcluded(s: DueSnapshot) = gradedToday().let { g -> DueSnapshot(s.cards.filter { !excluded(it, g) }, s.takenAt, s.unknownNotes) }
 
     /** Keys of mistakes seen so far, so the checker reuses them. */
     /** The mistake keys the checker is shown (the recent ones: a long game makes hundreds). */
