@@ -612,6 +612,7 @@ class StoryEngine(
             val c = table.draw(s.place, s.usedComplications)
             s.complication = c
             s.complicationFor = beat?.goal
+            s.complicationAt = s.turn
             if (c != null) s.usedComplications += c
             state.save(s)
         }
@@ -971,7 +972,10 @@ class StoryEngine(
             "turn" to s.turn.toString(), "chapter" to s.chapter.toString(),
             "beat" to (beat?.let { "${it.goal} Pressure: ${it.pressure}" } ?: "Let the scene breathe; follow what the player does."),
             "roll" to (t.roll?.let { "$it. ${t.rollNote ?: it.outcome.instruction}" } ?: "No roll this turn."),
-            "complication" to (t.complication ?: "none"),
+            // offered for two turns; after that it has happened or been passed over, and it's never re-staged
+            "complication" to (t.complication?.let { c ->
+                if (s.turn - s.complicationAt < 2) "$c (bring it in once, where it fits; if it's already on the page, it has happened)"
+                else "Already used in this scene: $c. Don't stage it, or anything like it, again." } ?: "none"),
             "journal" to journal(),
             "push" to t.push.ifEmpty { "none: follow the player and the beat" },
             "characters" to characters.joinToString("\n\n"),

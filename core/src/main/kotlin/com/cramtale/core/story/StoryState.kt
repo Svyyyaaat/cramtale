@@ -42,6 +42,8 @@ class StoryState(val dir: File) {
         var usedComplications: MutableList<String> = ArrayList(),
         /** Turns in a row where nothing changed (no roll, consequence, clock, reveal, beat): the game master pushes at 2. */
         var quietTurns: Int = 0,
+        /** The turn the scene's complication was drawn: it's offered once, then it's in the past. */
+        var complicationAt: Int = -1,
         /** Background lines going on (text → last turn) and resting after they ended (text → turn they may return). */
         var ambienceGoing: MutableMap<String, Int> = LinkedHashMap(),
         var ambienceResting: MutableMap<String, Int> = LinkedHashMap(),
@@ -306,7 +308,7 @@ class StoryState(val dir: File) {
             complication = o.optString("complication").ifEmpty { null },
             complicationFor = o.optString("complicationFor").ifEmpty { null },
             usedComplications = o.optJSONArray("usedComplications").strings().toMutableList(),
-            quietTurns = o.optInt("quietTurns"),
+            quietTurns = o.optInt("quietTurns"), complicationAt = o.optInt("complicationAt", -1),
             ambienceGoing = o.optJSONObject("ambienceGoing").intMap(),
             ambienceResting = o.optJSONObject("ambienceResting").intMap(),
             openingsThisSession = o.optInt("openingsThisSession"),
@@ -326,7 +328,7 @@ class StoryState(val dir: File) {
             }))
             .put("complication", s.complication ?: "")
             .put("complicationFor", s.complicationFor ?: "")
-            .put("usedComplications", JSONArray(s.usedComplications)).put("quietTurns", s.quietTurns)
+            .put("usedComplications", JSONArray(s.usedComplications)).put("quietTurns", s.quietTurns).put("complicationAt", s.complicationAt)
             .put("ambienceGoing", JSONObject(s.ambienceGoing as Map<*, *>)).put("ambienceResting", JSONObject(s.ambienceResting as Map<*, *>))
             .put("openingsThisSession", s.openingsThisSession)
             .put("lastActive", s.lastActive).put("movedForSession", s.movedForSession).put("sessionDue", s.sessionDue)
