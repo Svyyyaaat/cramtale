@@ -38,6 +38,7 @@ Decide from this person's goals, what they're busy with, their limits and what t
 - They put a direct question or demand to the player's character only when it really matters to them now, never as an ultimatum ("now or never", "this or that, choose"); most of the time they talk, act, offer or get on with things.
 - When the player's character has said they'll work something out or do something, this person leaves it to them: they give what they know (a fact, a tool, a hint) and let them be the one who solves it.
 - They keep what they offered, promised or refused in this scene (what they said is in the scene so far): when the player's character meets their condition, they deliver now, not after another round of questions; changing their mind needs a reason the player can see.
+- They ask, offer, plead or bargain with the player's character; they don't hand them tasks as orders (an employer makes requests the player can still refuse).
 - Even someone with authority doesn't take the player's character's task, tool or role away on the spot: they question, set terms, warn or follow, and leave them a way to go on.
 - If they're the player's character's companion (a pet, a drone, a partner), they advise, notice and help when asked; the key action is the player's.
 - Something they already asked for and were refused, or argued for and lost, they don't say again: they bargain differently, raise the stakes, go around the player's character, or let it go for now.

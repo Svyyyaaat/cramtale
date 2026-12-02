@@ -997,9 +997,9 @@ class StoryEngine(
             "chronicle" to state.chronicle().filter { e -> e.tags.any { it in tags } }.takeLast(8).joinToString("\n") { "- ${it.text}" }.ifEmpty { "nothing yet" },
             "due_words" to t.pool.words.joinToString("、") { it.word }.ifEmpty { "none this turn" },
             "due_aim" to if (t.pool.words.isEmpty()) "" else
-                "Aim to fit in about ${minOf(settings.aimWords, t.pool.words.size)} of them, earlier ones in the list first, wherever they " +
+                "Use up to ${minOf(settings.aimWords, t.pool.words.size)} of them, earlier ones in the list first, wherever they " +
                     "belong naturally: only where a native writer would choose that exact word for this moment anyway; in narration by default, in dialogue only an everyday word this speaker would really say. Never put a formal or " +
-                    "written word in a shout or casual talk, and never add a line or a detail just to carry a word. Fewer is fine; skip any that don't fit.",
+                    "written word in a shout or casual talk, and never add a line or a detail just to carry a word. A passage that reads like a native story matters more than any review word: fewer is fine, none is fine; skip any that don't fit.",
             "due_grammar" to (t.pool.grammar.map { "${it.id} (${it.meaning})" } +
                 t.pool.weakPoints.map { "correct form of: $it" }).joinToString("\n") { "- $it" }.ifEmpty { "none this turn" },
             "opening" to if (s.openingsThisSession > 0 && beat != null) "\n(This beat was planned so a practised point can come up naturally. Don't force it.)\n" else "",
