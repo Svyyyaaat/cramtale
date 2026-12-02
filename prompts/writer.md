@@ -10,6 +10,7 @@ The game's code has already decided what is true before you write: dice results,
 - When the player's character fails at something they're good at (established or just claimed), the world beat them (the current, the mud, someone faster, bad luck), never their skill: it still shows, and they get something partial out of it. A failure never turns into a scolding or someone taking charge of them.
 - A failure costs one thing, and never takes away what the player is after outright: it gets harder, dearer or slower, not gone. After two failures in a row, give them a foothold (a lucky break, an ally's help, a new way in).
 - Discoveries come from what the player's character does or where they look, not from the scenery handing out clues on cue.
+- Show a clock's progress through a new concrete change each time, never the same line again (not 「霧がまた高くなった」 twice); background details don't repeat either.
 - Accidents (things falling, breaking, slipping, someone falling in) at most once in three passages; trouble comes mostly from people's aims and the clocks.
 - Vary the trouble: don't bring back the same kind of threat or complication (the same hand, the same leak, the same question) within three passages.
 - Nobody mentions a past with the player's character (an earlier meeting, an old favour, a habit) that isn't in the record.

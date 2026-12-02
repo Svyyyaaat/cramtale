@@ -10,6 +10,7 @@ config/style_line.txt	e3b0c44298fc1c14
 config/style_rules_firm.md	19a9e39d73c34ee5
 config/style_rules_positive.md	9719b4623bb7c55d
 config/style_sample.md	e3b0c44298fc1c14
+prompts/adjudicator.md	59196c03dea8ea8a
 prompts/adjudicator.md	644134dd57ef42db
 prompts/adjudicator.md	6b021dde9bcabae4
 prompts/adjudicator.md	6ba649cf3ea74cda
@@ -89,6 +90,7 @@ prompts/scribe.md	ca0113436efff64c
 prompts/scribe.md	caee77eb937ad1dd
 prompts/scribe.md	caf8e9968ffaffc3
 prompts/scribe.md	fbcd14e8632c9542
+prompts/setup.md	03fd69c92b10fbb6
 prompts/setup.md	0acb34b3488eed22
 prompts/setup.md	0c3396807b55d55c
 prompts/setup.md	196314d1d41b6f57
@@ -129,6 +131,7 @@ prompts/writer.md	63e1e3d3ffb9a1d1
 prompts/writer.md	751d4bd6d4d7a5cb
 prompts/writer.md	76bd9a2d74cf5d95
 prompts/writer.md	88ca4f85fb7a5e53
+prompts/writer.md	918057ea5a349059
 prompts/writer.md	91bdd77f673fcc71
 prompts/writer.md	96e65b13c16673ae
 prompts/writer.md	99d43fcbe7484e1c

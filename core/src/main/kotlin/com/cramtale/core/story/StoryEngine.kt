@@ -592,7 +592,9 @@ class StoryEngine(
         if (adjudication != null) {
             val a = adjudication
             if (a.optBoolean("roll")) {
-                roll = dice.roll(a.optInt("difficulty").coerceIn(-2, 2))
+                // the protagonist is competent (+1); their skills, gifts or a clever approach help (edge); a new try after a failure gets +1
+                val lastFailed = turnsInChapter(state.scene().chapter).lastOrNull()?.optString("outcome") == Dice.Outcome.FAILURE.name
+                roll = dice.roll(a.optInt("difficulty").coerceIn(-2, 2), bonus = 1 + a.optInt("edge").coerceIn(0, 2) + (if (lastFailed) 1 else 0))
                 // a failure is written down before the writer sees it: it can't be narrated away
                 if (roll.outcome == Dice.Outcome.FAILURE && a.optString("stakes").isNotBlank()) {
                     state.apply(listOf(StateOp.AddConsequence("Failed: ${a.optString("action")}. ${a.optString("stakes")}", null)))
@@ -795,14 +797,18 @@ class StoryEngine(
                 "(a lucky break, an ally's help, a new way in, a clue from what went wrong)."
             else -> ""
         }
+        // five passages or more in one place: the scene moves on (a cut, a chase, someone arrives and changes it)
+        val stayed = turnsInChapter(s.chapter).takeLastWhile { it.optString("place") == s.place }.size
+        val restless = if (stayed >= 5) " The story has stayed at ${s.place} for $stayed passages: this passage moves it (to a new place, " +
+            "or someone or something arrives and changes the scene for good)." else ""
         // every fourth turn, whatever else is going on, the scene gives the character's own gifts something to do
         if (s.quietTurns < 2) return ((if (s.turn > 0 && s.turn % 4 == 0) "This passage, put a problem or a chance in front of the player's " +
-            "character that their own ability, skill, companion or belonging (from the premise and the record) could plainly change. Put it on the page as part of the scene; never point it out." else "") + aftermath).trim()
+            "character that their own ability, skill, companion or belonging (from the premise and the record) could plainly change. Put it on the page as part of the scene; never point it out." else "") + aftermath + restless).trim()
         val clock = state.clocks().filter { it.filled < it.size }.maxByOrNull { it.filled.toDouble() / it.size }
         val moved = clock?.let { c -> state.apply(listOf(StateOp.AdvanceClock(c.name, 1))); "${c.name} moved to ${c.filled + 1}/${c.size} (when full: ${c.whenFull})" }
         state.save(state.scene().also { it.quietTurns = 0 })
         val move = GM_MOVES[dice.random.nextInt(GM_MOVES.size)]
-        return "The scene has idled for a few turns: make a move now, in this passage. $move$aftermath" +
+        return "The scene has idled for a few turns: make a move now, in this passage. $move$aftermath$restless" +
             (moved?.let { " The world also moved off-screen: $it. Show a sign of it on the page if it fits." } ?: "")
     }
 
@@ -1368,8 +1374,8 @@ class StoryEngine(
             "type":{"type":"string","enum":["conjugation","particle","word choice","grammar pattern","spelling","other"]},
             "reason":{"type":"string"},"key":{"type":"string"}}}}}}"""
         const val SILENT = "The newcomer says nothing for now and watches."
-        val ADJUDICATOR_SCHEMA = """{"type":"object","additionalProperties":false,"required":["roll","action","difficulty","stakes","observable"],"properties":{
-            "roll":{"type":"boolean"},"action":{"type":"string"},"difficulty":{"type":"integer"},"stakes":{"type":"string"},"observable":{"type":"string"}}}"""
+        val ADJUDICATOR_SCHEMA = """{"type":"object","additionalProperties":false,"required":["roll","action","difficulty","edge","stakes","observable"],"properties":{
+            "roll":{"type":"boolean"},"action":{"type":"string"},"difficulty":{"type":"integer"},"edge":{"type":"integer"},"stakes":{"type":"string"},"observable":{"type":"string"}}}"""
         val JUDGE_SCHEMA = """{"type":"object","additionalProperties":false,"required":["violations"],"properties":{"violations":{"type":"array","items":{
             "type":"object","additionalProperties":false,"required":["rule","quote","fix"],"properties":{
             "rule":{"type":"string","enum":["player_voice","echo","explains","no_handoff","npc_knowledge","motive","contradiction","agency","forced_word","continuity","repeat","closed_end"]},"quote":{"type":"string"},"fix":{"type":"string"}}}}}}"""

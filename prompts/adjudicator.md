@@ -6,12 +6,13 @@ Read the message as the player meant it, in the way that helps them most when it
 
 If a roll is needed:
 - `action`: exactly what the player wrote their character attempting, in a few English words, nothing added.
-- `difficulty`: -2 (easy) to 2 (very hard), from the situation: the other person's interests, the odds, the time. A skill, ability or thing the player's character has (below, or claimed in this message, if plausible) makes it easier.
+- `difficulty`: -2 (easy) to 2 (very hard), from the situation only: the other person's interests, the odds, the time.
+- `edge`: 0 to 2, how much the player's character brings to it: 1 for a skill, ability, companion or belonging of theirs (below, or claimed in this message, if plausible) that bears on it, or a clever approach; 2 when it's exactly what they're good at or the approach is really smart.
 - `stakes`: one sentence, what failure would cost in this scene, concretely (a door that closes, a price that rises, trust lost). Proportional to the scene.
 
 Always also give `observable`: what someone else in or near the scene could actually see or hear of the player's message, written neutrally from outside, as one short line ("a young woman says she lives alone", "a muffled yowl from under the floor"). Take into account where the player's character is: someone hidden gives away only sounds, if anything. Never name what they intend or what they really are. If nothing is perceptible, "".
 
-Return JSON: `roll` (true/false), `action`, `difficulty`, `stakes`, `observable`. With no roll, leave action and stakes empty and difficulty 0.
+Return JSON: `roll` (true/false), `action`, `difficulty`, `edge`, `stakes`, `observable`. With no roll, leave action and stakes empty and difficulty and edge 0.
 
 ## Scene
 {{scene}}
