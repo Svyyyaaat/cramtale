@@ -785,14 +785,23 @@ class StoryEngine(
      */
     private fun momentum(): String {
         val s = state.scene()
+        // how the last rolls went: a win gets its payoff before new pressure, a losing streak gets a foothold
+        val recent = turnsInChapter(s.chapter).takeLast(2).map { it.optString("outcome") }
+        val aftermath = when {
+            recent.lastOrNull() == Dice.Outcome.SUCCESS.name -> " The player's character just succeeded: let them enjoy it. This passage pays it off " +
+                "(what they won, a reveal, someone's thanks or respect, a new way open) before any new trouble; no cost, nothing taken back."
+            recent.size == 2 && recent.all { it == Dice.Outcome.FAILURE.name } -> " Two failures in a row: this passage gives them a foothold " +
+                "(a lucky break, an ally's help, a new way in, a clue from what went wrong)."
+            else -> ""
+        }
         // every fourth turn, whatever else is going on, the scene gives the character's own gifts something to do
-        if (s.quietTurns < 2) return if (s.turn > 0 && s.turn % 4 == 0) "This passage, put a problem or a chance in front of the player's " +
-            "character that their own ability, skill, companion or belonging (from the premise and the record) could plainly change. Put it on the page as part of the scene; never point it out." else ""
+        if (s.quietTurns < 2) return ((if (s.turn > 0 && s.turn % 4 == 0) "This passage, put a problem or a chance in front of the player's " +
+            "character that their own ability, skill, companion or belonging (from the premise and the record) could plainly change. Put it on the page as part of the scene; never point it out." else "") + aftermath).trim()
         val clock = state.clocks().filter { it.filled < it.size }.maxByOrNull { it.filled.toDouble() / it.size }
         val moved = clock?.let { c -> state.apply(listOf(StateOp.AdvanceClock(c.name, 1))); "${c.name} moved to ${c.filled + 1}/${c.size} (when full: ${c.whenFull})" }
         state.save(state.scene().also { it.quietTurns = 0 })
         val move = GM_MOVES[dice.random.nextInt(GM_MOVES.size)]
-        return "The scene has idled for a few turns: make a move now, in this passage. $move" +
+        return "The scene has idled for a few turns: make a move now, in this passage. $move$aftermath" +
             (moved?.let { " The world also moved off-screen: $it. Show a sign of it on the page if it fits." } ?: "")
     }
 
@@ -1072,7 +1081,8 @@ class StoryEngine(
         val seen = seenWords()
         // the cast's names aren't vocabulary (タム in グエン・ヴァン・タム, 村井 in 村井 早苗)
         val names = state.castNameParts()
-        val fresh = occurrences.filter { w -> w !in seen && names.none { it.contains(w) || w.contains(it) } }
+        // katakana words are loanwords and sounds (パネル, ランプ, ピッ): an English-speaking learner reads them, so they don't count
+        val fresh = occurrences.filter { w -> w !in seen && !KATAKANA.matches(w) && names.none { it.contains(w) || w.contains(it) } }
         return (if (total == 0) 0.0 else fresh.size.toDouble() / total) to fresh.distinct()
     }
 
@@ -1370,6 +1380,7 @@ class StoryEngine(
             "type":"object","additionalProperties":false,"required":["name","line","passage"],"properties":{
             "name":{"type":"string"},"line":{"type":"string"},"passage":{"type":"string"}}}}}}"""
         /** What to say again at the end of the packet when a check caught this recently (rule → reminder). */
+        private val KATAKANA = Regex("^[\\u30A0-\\u30FF\\u31F0-\\u31FFー・]+$")
         val SLIPS = mapOf(
             "player_voice" to "The player's character says, thinks, decides and does only what the player wrote. No lines, nods or glances for them.",
             "echo" to "Don't repeat or paraphrase the player's message; go on from it.",

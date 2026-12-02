@@ -12,7 +12,7 @@ class Dice(val random: Random = Random.Default) {
     enum class Outcome(val label: String, val instruction: String) {
         SUCCESS("success", "The action works as intended."),
         COST("success at a cost", "The action works, but something is lost, spent, noticed or made worse. Choose a cost that fits the scene and keep it."),
-        FAILURE("failure", "The action fails. Something closes: a door, a chance, someone's patience. The story moves on from it; it is not undone or retried for free."),
+        FAILURE("failure", "The action fails. One thing closes: a door, a chance, someone's patience; what they're after stays reachable another way. The story moves on from it; it is not undone or retried for free."),
     }
 
     data class Roll(val dice: List<Int>, val modifier: Int, val outcome: Outcome) {
