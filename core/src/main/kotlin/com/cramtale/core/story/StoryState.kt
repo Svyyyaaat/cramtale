@@ -23,6 +23,8 @@ class StoryState(val dir: File) {
     data class Clock(val name: String, val filled: Int, val size: Int, val whenFull: String)
     data class Secret(val id: String, val text: String, val knows: Set<String>)
     data class Consequence(val id: String, val text: String, val dueTurn: Int?, val open: Boolean)
+    /** Something open that the player's character knows about: a lead, an offer, a question, a promise, a threat. */
+    data class Thread(val id: String, val text: String, val open: Boolean)
     data class ChronicleEntry(val id: String, val text: String, val tags: Set<String>)
 
     data class Beat(val goal: String, val place: String, val characters: List<String>, val pressure: String, var done: Boolean = false)
@@ -38,6 +40,8 @@ class StoryState(val dir: File) {
         /** The beat the complication was drawn for; a new beat draws a new one. */
         var complicationFor: String? = null,
         var usedComplications: MutableList<String> = ArrayList(),
+        /** Turns in a row where nothing changed (no roll, consequence, clock, reveal, beat): the game master pushes at 2. */
+        var quietTurns: Int = 0,
         /** Background lines going on (text → last turn) and resting after they ended (text → turn they may return). */
         var ambienceGoing: MutableMap<String, Int> = LinkedHashMap(),
         var ambienceResting: MutableMap<String, Int> = LinkedHashMap(),
@@ -161,6 +165,29 @@ class StoryState(val dir: File) {
         Consequence(id, text, a["due"]?.removePrefix("turn")?.trim()?.toIntOrNull(), "closed" !in a)
     }
 
+    // ---------- the player's journal: what they want, and what's open that they know about ----------
+
+    private val goalFile get() = File(stateDir, "goal.md")
+
+    /** What the player's character is after right now (shown to the player; the story is built around it). */
+    fun goal(): String? = goalFile.takeIf { it.exists() }?.readText()?.trim()?.ifEmpty { null }
+
+    fun threads(): List<Thread> = items("threads.md").mapNotNull { parseItem(it) }.map { (id, text, a) -> Thread(id, text, "closed" !in a) }
+
+    private fun writeThreads(list: List<Thread>) = writeItems("threads.md", "# Open threads the player's character knows about",
+        list.map { "- ${it.id}: ${it.text}" + if (it.open) " [open]" else " [closed]" })
+
+    /** Adds an open thread; past [max] open, the oldest are closed (a long game's journal stays readable). */
+    fun addThread(text: String, max: Int = 12): String {
+        val all = threads()
+        val id = "T${(all.mapNotNull { it.id.drop(1).toIntOrNull() }.maxOrNull() ?: 0) + 1}"
+        var list = all + Thread(id, text.trim(), true)
+        val open = list.filter { it.open }
+        if (open.size > max) { val stale = open.take(open.size - max).map { it.id }.toSet(); list = list.map { if (it.id in stale) it.copy(open = false) else it } }
+        writeThreads(list)
+        return id
+    }
+
     fun chronicle(): List<ChronicleEntry> = items("chronicle.md").mapNotNull { parseItem(it) }.map { (id, text, a) ->
         ChronicleEntry(id, text, a["tags"].orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }.toSet())
     }
@@ -264,6 +291,7 @@ class StoryState(val dir: File) {
             complication = o.optString("complication").ifEmpty { null },
             complicationFor = o.optString("complicationFor").ifEmpty { null },
             usedComplications = o.optJSONArray("usedComplications").strings().toMutableList(),
+            quietTurns = o.optInt("quietTurns"),
             ambienceGoing = o.optJSONObject("ambienceGoing").intMap(),
             ambienceResting = o.optJSONObject("ambienceResting").intMap(),
             openingsThisSession = o.optInt("openingsThisSession"),
@@ -283,7 +311,7 @@ class StoryState(val dir: File) {
             }))
             .put("complication", s.complication ?: "")
             .put("complicationFor", s.complicationFor ?: "")
-            .put("usedComplications", JSONArray(s.usedComplications))
+            .put("usedComplications", JSONArray(s.usedComplications)).put("quietTurns", s.quietTurns)
             .put("ambienceGoing", JSONObject(s.ambienceGoing as Map<*, *>)).put("ambienceResting", JSONObject(s.ambienceResting as Map<*, *>))
             .put("openingsThisSession", s.openingsThisSession)
             .put("lastActive", s.lastActive).put("movedForSession", s.movedForSession).put("sessionDue", s.sessionDue)
@@ -400,6 +428,13 @@ class StoryState(val dir: File) {
                         "promoted: ${op.name}"
                     }
                 }
+                is StateOp.OpenThread -> if (op.text.isBlank()) "refused thread: empty" else addThread(op.text).let { "thread $it: ${op.text}" }
+                is StateOp.CloseThread -> {
+                    val all = threads()
+                    if (all.none { it.id == op.id && it.open }) "refused: no open thread ${op.id}"
+                    else { writeThreads(all.map { if (it.id == op.id) it.copy(open = false) else it }); "closed thread ${op.id}" }
+                }
+                is StateOp.Goal -> if (op.text.isBlank()) "refused goal: empty" else { stateDir.mkdirs(); goalFile.writeAtomic(op.text.trim() + "\n"); "goal: ${op.text}" }
                 is StateOp.BeatDone -> {
                     scene.beats.firstOrNull { !it.done }?.done = true; "beat done"
                 }
@@ -471,6 +506,11 @@ sealed interface StateOp {
     /** Something that happened, with who perceived it: the record everyone's memory is computed from. */
     data class Happened(val text: String, val witnesses: List<String>) : StateOp
     data object BeatDone : StateOp
+    /** Something now open that the player's character knows of (a lead, offer, question, promise, threat). */
+    data class OpenThread(val text: String) : StateOp
+    data class CloseThread(val id: String) : StateOp
+    /** The player's character's aim changed, because the player said so. */
+    data class Goal(val text: String) : StateOp
     /** Someone new on the page who'll be back: a one-line extra. */
     data class Extra(val name: String, val line: String) : StateOp
     /** An extra who now matters: they get a full file (goals, limits, knows…) and their own decisions. */
@@ -515,6 +555,9 @@ sealed interface StateOp {
                         "event" -> Happened(x, list)
                         "beat_done" -> BeatDone
                         "extra" -> Extra(x, y)
+                        "thread" -> OpenThread(x)
+                        "close_thread" -> CloseThread(x)
+                        "goal" -> Goal(x)
                         "promote" -> Promote(x, y)
                         else -> null
                     }
@@ -528,7 +571,7 @@ sealed interface StateOp {
         val SCHEMA = """
         {"type":"object","additionalProperties":false,"required":["ops"],"properties":{"ops":{"type":"array","items":{
           "type":"object","additionalProperties":false,"required":["op","a","b","list","n"],"properties":{
-            "op":{"type":"string","enum":["chronicle","drop","reveal","new_secret","consequence","resolve","clock","new_clock","move","character","learns","player_fact","event","beat_done","extra","promote"]},
+            "op":{"type":"string","enum":["chronicle","drop","reveal","new_secret","consequence","resolve","clock","new_clock","move","character","learns","player_fact","event","beat_done","extra","promote","thread","close_thread","goal"]},
             "a":{"type":"string"},"b":{"type":"string"},"list":{"type":"array","items":{"type":"string"}},"n":{"type":"integer"}}}}}}
         """.trimIndent()
     }

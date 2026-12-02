@@ -990,7 +990,13 @@ class StoryController(
         /** Dollars on the API (0 with Claude Code): this session and all time. */
         val spentSession: Double = 0.0,
         val spent: Double = 0.0,
+        /** What your character wants, and the open threads they know of (the journal), newest last. */
+        val goal: String? = null,
+        val threads: List<String> = emptyList(),
     )
+
+    /** What your character wants right now, for the card above the first passage. */
+    fun goal(): String? = runCatching { com.cramtale.core.story.StoryState(dir).goal() }.getOrNull()
 
     /** Your character in short (the card above the first passage). */
     fun role(): String? = playerSheet()?.substringBefore("\n## ")?.trim()
@@ -1029,7 +1035,9 @@ class StoryController(
         val today = gradeLog.since(start)
             .associateBy { "${it.optLong("noteId")}/${it.optInt("ord")}" }.values
             .sortedByDescending { it.optLong("at") }.map { it.optString("word") to (it.optInt("ease") == 3) }
-        return StoryInfo(role, met, chapters, today, remembers, sessionCost(), totalCost())
+        val st = com.cramtale.core.story.StoryState(dir)
+        return StoryInfo(role, met, chapters, today, remembers, sessionCost(), totalCost(),
+            goal = runCatching { st.goal() }.getOrNull(), threads = runCatching { st.threads().filter { it.open }.map { it.text } }.getOrDefault(emptyList()))
     }
 
     /** Every session's costs, from the log file. */

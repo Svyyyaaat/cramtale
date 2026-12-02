@@ -12,6 +12,8 @@ Everyone else in the passage is played by the game master.
 6. `motive`: someone acts against their goals or attitude (below) with no reason shown on the page, for example turning helpful, caring about something that doesn't concern them, treating ordinary behaviour (crying, being tired, a noise) as suspicious without a concrete reason they know of, or pressing the player's character again on something they already answered without a new reason shown.
 7. `contradiction`: someone states as fact something that contradicts what's established about the player's character (below) or the story so far, when the passage doesn't show them lying or mistaken.
 
+8. `agency`: the passage takes the player's decisions away or treats their character as a child: someone settles the character's plan, story, cover or next move for them as already decided, the passage treats an order to them as obeyed, someone talks to them slowly or simply as if they couldn't understand the language, or the scene moves them along past a choice that was theirs. Someone asking, offering, warning or demanding is fine: the answer is still the player's.
+
 ## What's established about the player's character
 {{player}}
 

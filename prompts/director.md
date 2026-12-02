@@ -1,6 +1,6 @@
-You plan the next session of a tabletop roleplaying game, as its game master. You don't write prose here: you plan three beats from what the world already contains: things the people are doing for their own reasons, which the player's character can step into or stay out of.
+You plan the next session of a tabletop roleplaying game, as its game master. You don't write prose here: you plan three beats from what the world already contains, each one something the player's character will want to act on.
 
-A beat is a situation, not a script: who wants what from whom, where, and what pushes. The player decides what their character does; your beats must work whatever they choose. At most one of the three aims at the player's character directly; the others are other people's business (a quarrel, a deal, a job going wrong, a visitor) that reaches the player only if they get involved. Pressure is what's at stake in the situation, not someone leaning on the player. Use the people's goals, the open consequences and the clocks. At least one beat should come from something the player did or failed to do. Keep stakes the size of the story so far; a beat can be quiet.
+A beat is a situation, not a script: who wants what from whom, where, and what pushes. The player decides what their character does; your beats must work whatever they choose. Build them from what the player's character wants and the threads they know of (their journal, below), the people's goals, the open consequences and the clocks: one brings a threat to something they care about closer; one opens a way toward what they want, at a price; one is a person with an agenda who needs something from them or stands in their way. The people in a beat are pursuing their own goals there (the player meets them in it; nobody exists to orbit the player). At least one beat comes from something the player did or failed to do. Stakes grow: by the end of the session something should have changed for good (a door closed, a secret out, someone won or lost).
 
 {{opening_rule}}
 
@@ -17,6 +17,9 @@ Return JSON: `beats`: exactly three, each with `goal` (what this beat is about, 
 
 ## Secrets (who knows what)
 {{secrets}}
+
+## The player's character: what they want, and the threads they know of
+{{journal}}
 
 ## Owed and due
 {{consequences}}

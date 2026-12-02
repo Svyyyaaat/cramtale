@@ -79,6 +79,8 @@ class PendingTurn(
     var observable: String = ""
     /** What the player's character tried, when it took a roll (the referee's words), for showing the dice. */
     var rollAction: String? = null
+    /** After quiet turns, the game master's move this turn (decided by code), or "". */
+    var push: String = ""
     val draft get() = drafts[current]
     /** Written yet? A turn whose writer call failed has no drafts and resumes from here. */
     val ready get() = drafts.isNotEmpty()
@@ -98,7 +100,7 @@ class PendingTurn(
             .put("grammar", JSONArray(d.grammar)).put("rewritten", d.rewritten)
             .put("checks", JSONArray(d.checks.map { JSONObject().put("name", it.name).put("passed", it.passed).put("detail", it.detail) })) }))
         .put("tapped", JSONArray(synchronized(tapped) { tapped.toList() })).put("mistakesRecorded", mistakesRecorded)
-        .put("correctKeys", JSONArray(correctKeys)).put("intents", intents ?: JSONObject.NULL).put("observable", observable).put("rollAction", rollAction ?: JSONObject.NULL)
+        .put("correctKeys", JSONArray(correctKeys)).put("intents", intents ?: JSONObject.NULL).put("observable", observable).put("rollAction", rollAction ?: JSONObject.NULL).put("push", push)
 
     companion object {
         private fun JSONArray?.objects() = if (this == null) emptyList() else (0 until length()).map { getJSONObject(it) }
@@ -133,6 +135,7 @@ class PendingTurn(
             t.intents = o.str("intents")
             t.observable = o.optString("observable")
             t.rollAction = o.str("rollAction")
+            t.push = o.optString("push")
             t.correctKeys = o.optJSONArray("correctKeys")?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty()
             o.optJSONArray("tapped")?.let { a -> (0 until a.length()).forEach { t.tapped += a.getLong(it) } }
             return t
@@ -371,6 +374,9 @@ class StoryEngine(
                 if (e.optString("text").isNotBlank() && w.isNotEmpty()) state.addEvent(-1, "before the story", e.getString("text"), w)
             }
         }
+        // what the player's character wants and the ways in they know of: the journal the player reads
+        o.optString("player_goal").trim().takeIf { it.isNotEmpty() }?.let { state.apply(listOf(StateOp.Goal(it))) }
+        o.optJSONArray("leads")?.let { a -> for (i in 0 until a.length()) a.optString(i).takeIf { it.isNotBlank() }?.let { state.addThread(it) } }
         File(stateDir, "player_public.md").writeAtomic(o.optString("player_public").ifBlank { o.optString("player") } + "\n")
         val chars = o.getJSONArray("characters")
         for (i in 0 until chars.length()) chars.getJSONObject(i).let { state.writeCharacter(it.getString("name"), it.getString("file")) }
@@ -609,7 +615,9 @@ class StoryEngine(
             if (c != null) s.usedComplications += c
             state.save(s)
         }
-        val turn = PendingTurn(s.turn, message, corrections, roll, rollNote, s.complication, pool)
+        val push = momentum()
+        val turn = PendingTurn(state.scene().turn, message, corrections, roll, rollNote, state.scene().complication, pool)
+        turn.push = push
         turn.correctKeys = correctKeys
         turn.observable = adjudication?.optString("observable").orEmpty()
         if (roll != null) turn.rollAction = adjudication?.optString("action")?.takeIf { it.isNotBlank() }
@@ -679,6 +687,11 @@ class StoryEngine(
         scribeAhead = null
         val ops = StateOp.parse(ahead?.let { f -> runCatching { f.get() }.getOrNull() } ?: scribe(t, passage, quiet = false))
         val applied = state.apply(ops)
+        // something changed (a roll, a debt, a clock, a reveal, a beat played out, a new thread)? else the scene is idling
+        val eventful = t.roll != null || t.push.isNotEmpty() || ops.any { it is StateOp.AdvanceClock || it is StateOp.AddConsequence ||
+            it is StateOp.ResolveConsequence || it is StateOp.Reveal || it is StateOp.NewSecret || it is StateOp.BeatDone ||
+            it is StateOp.OpenThread || it is StateOp.CloseThread || it is StateOp.Chronicle }
+        state.save(state.scene().also { it.quietTurns = if (eventful) 0 else it.quietTurns + 1 })
         unknownWords?.check(t.draft.passage)?.second?.let { words ->
             seenFile.parentFile.mkdirs()
             val all = seenWords() + words
@@ -715,6 +728,7 @@ class StoryEngine(
             "present" to s.present.joinToString(), "place" to s.place,
             "beat" to (s.beats.firstOrNull { !it.done }?.goal ?: "none"),
             // the latest few and anyone here (code refuses a second entry for someone already known anyway)
+            "journal" to journal(),
             "others" to state.extras().entries.toList().let { x -> x.filter { it.key in s.present } + x.takeLast(15) }.distinct()
                 .joinToString("; ") { "${it.key}: ${it.value}" }.ifEmpty { "none" },
             "clocks" to state.clocks().joinToString("; ") { "${it.name} ${it.filled}/${it.size}" },
@@ -757,6 +771,31 @@ class StoryEngine(
         state.save(s)
         runCatching { consolidatePending() }
         return "chapter ${s.chapter} begins"
+    }
+
+    // ------------------------------------------------------------------ momentum
+
+    /**
+     * When the scene has idled for two turns, the game master makes a move, the way a human one does when the table
+     * goes quiet: code advances the clock closest to full (the world doesn't wait) and picks a move for the writer.
+     * Returns the instruction for this turn's packet, or "".
+     */
+    private fun momentum(): String {
+        val s = state.scene()
+        if (s.quietTurns < 2) return ""
+        val clock = state.clocks().filter { it.filled < it.size }.maxByOrNull { it.filled.toDouble() / it.size }
+        val moved = clock?.let { c -> state.apply(listOf(StateOp.AdvanceClock(c.name, 1))); "${c.name} moved to ${c.filled + 1}/${c.size} (when full: ${c.whenFull})" }
+        state.save(state.scene().also { it.quietTurns = 0 })
+        val move = GM_MOVES[dice.random.nextInt(GM_MOVES.size)]
+        return "The scene has idled for a few turns: make a move now, in this passage. $move" +
+            (moved?.let { " The world also moved off-screen: $it. Show a sign of it on the page if it fits." } ?: "")
+    }
+
+    /** The player's journal as the game master sees it (and the player does, in the story info). */
+    private fun journal(): String {
+        val goal = state.goal() ?: "(not set: what they said they want, or survive and find their footing)"
+        val open = state.threads().filter { it.open }.takeLast(8)
+        return "Wants: $goal\nOpen threads they know of:\n" + open.joinToString("\n") { "- ${it.id}: ${it.text}" }.ifEmpty { "- none yet" }
     }
 
     // ------------------------------------------------------------------ long memory
@@ -921,6 +960,8 @@ class StoryEngine(
             "beat" to (beat?.let { "${it.goal} Pressure: ${it.pressure}" } ?: "Let the scene breathe; follow what the player does."),
             "roll" to (t.roll?.let { "$it. ${t.rollNote ?: it.outcome.instruction}" } ?: "No roll this turn."),
             "complication" to (t.complication ?: "none"),
+            "journal" to journal(),
+            "push" to t.push.ifEmpty { "none: follow the player and the beat" },
             "characters" to characters.joinToString("\n\n"),
             "secrets" to state.secrets().filter { sec -> sec.knows.any { it in names } || sec.knows.isEmpty() }.takeLast(25)
                 .joinToString("\n") { "- ${it.id}: ${it.text} (known to ${it.knows.joinToString()})" }.ifEmpty { "none" },
@@ -1188,6 +1229,7 @@ class StoryEngine(
             ?: t.player ?: "(nothing yet: plain です/ます is a safe start)"
         val o = json(call("ideas", Models.CHECKS, Prompts.fill(prompts.prompt("ideas"), mapOf(
             "player" to playerKnown(), "scene" to "Place: ${s.place}. Present: ${s.present.joinToString().ifEmpty { "nobody else" }}.",
+            "journal" to journal(),
             "review_words" to t.pool.words.take(10).joinToString("、") { it.word }.ifEmpty { "(none today)" },
             "last_message" to lastMessage.take(300), "passage" to t.draft.passage,
         )), listOf(Msg(Role.USER, "Three ideas.")), schema = IDEAS_SCHEMA, maxTokens = 800, quiet = true))
@@ -1273,6 +1315,7 @@ class StoryEngine(
         "secrets" to boundedSecrets().joinToString("\n") { "- ${it.id}: ${it.text} [knows: ${it.knows.joinToString()}]" }.ifEmpty { "none" },
         "consequences" to openConsequences().joinToString("\n") { "- ${it.id}: ${it.text}" }.ifEmpty { "none" },
         "saga" to (saga() ?: "(the story has just begun)"),
+        "journal" to journal(),
         "chronicle" to state.chronicle().takeLast(20).joinToString("\n") { "- ${it.id}: ${it.text}" }.ifEmpty { "none" },
     )
 
@@ -1319,6 +1362,7 @@ class StoryEngine(
             "npc_knowledge" to "People know only what they perceived (the record). No hints at hidden facts about the player's character.",
             "motive" to "People keep their own goals and attitude; a change needs a reason shown on the page. Ordinary behaviour isn't suspicious, and an answer given is taken as given.",
             "contradiction" to "Nobody contradicts what's established about the player's character or the story so far.",
+            "agency" to "Nobody decides for the player's character or treats them like a child: people ask, offer, bargain and warn; the choices are the player's.",
             "banned phrase" to "Avoid stock phrases (see the style rules); say the plain concrete thing.",
             "unknown words" to "Stay inside a 5,000-word vocabulary plus the review words; prefer the everyday word.",
             "leak" to "Don't make review words guessable from the sentence around them.",
@@ -1342,6 +1386,17 @@ class StoryEngine(
         /** How much of the player's files the setup reads, and the writer keeps (cached) every turn. */
         const val MATERIAL_SETUP = 60_000
         const val MATERIAL_WRITER = 24_000
+
+        /** What a game master does when the table goes quiet; code picks one (a model left alone picks the same one). */
+        val GM_MOVES = listOf(
+            "Show the first sign of a threat: something the player's character can see coming and still act on.",
+            "Reveal an unwelcome truth: a fact they didn't want, that changes what they should do next.",
+            "Offer an opportunity toward what the player's character wants, with a cost or a risk attached.",
+            "Someone acts on their own goal in a way that collides with the player's character: they need something from them, or stand in their way.",
+            "Put something the player's character needs, or someone they've come to rely on, in danger right now.",
+            "Make the player's character's ability or knowledge the obvious answer to a problem in front of them, or a temptation to use it.",
+            "Move the scene: cut to where one of their open threads leads, and drop them into it as it starts.",
+        )
 
         /** Sparks for "Surprise me": genre and a hook, the specifics left to setup. */
         val SPARKS = listOf(
@@ -1384,9 +1439,9 @@ class StoryEngine(
         val REMEMBER_SCHEMA = """{"type":"object","additionalProperties":false,"required":["remembers"],"properties":{"remembers":{"type":"string"}}}"""
         val KNOWS_SCHEMA = """{"type":"object","additionalProperties":false,"required":["knows"],"properties":{"knows":{"type":"string"}}}"""
 
-        val SETUP_SCHEMA = """{"type":"object","additionalProperties":false,"required":["title","world","player","player_hidden","history","player_public","characters","extras","secrets","clocks","complications","ambience","opening"],"properties":{
+        val SETUP_SCHEMA = """{"type":"object","additionalProperties":false,"required":["title","world","player","player_hidden","player_goal","leads","history","player_public","characters","extras","secrets","clocks","complications","ambience","opening"],"properties":{
             "title":{"type":"string"},
-            "world":{"type":"string"},"player":{"type":"string"},"player_hidden":{"type":"string"},"history":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["text","witnesses"],"properties":{"text":{"type":"string"},"witnesses":{"type":"array","items":{"type":"string"}}}}},"player_public":{"type":"string"},
+            "world":{"type":"string"},"player":{"type":"string"},"player_hidden":{"type":"string"},"player_goal":{"type":"string"},"leads":{"type":"array","items":{"type":"string"}},"history":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["text","witnesses"],"properties":{"text":{"type":"string"},"witnesses":{"type":"array","items":{"type":"string"}}}}},"player_public":{"type":"string"},
             "characters":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["name","file"],"properties":{"name":{"type":"string"},"file":{"type":"string"}}}},
             "extras":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["name","line"],"properties":{"name":{"type":"string"},"line":{"type":"string"}}}},
             "secrets":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["text","knows"],"properties":{"text":{"type":"string"},"knows":{"type":"array","items":{"type":"string"}}}}},

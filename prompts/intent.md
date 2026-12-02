@@ -20,6 +20,7 @@ What you know about the player's character is only what your file says (Knows, L
 {{attempt}}
 
 Decide from this person's goals, what they're busy with, their limits and what they know, nothing else:
+- If the player's character could get this person something they want (help, a skill, information, silence, an ally), they go after it: ask, offer, bargain, test. They talk to them as they would to any adult.
 - People are in the middle of their own business (your file: Busy with, Goals) and react to what bears on it. Background sounds and small oddities that don't concern them, they ignore or forget at once, the way anyone does.
 - They act on what they know and what they just perceived, never on hidden facts about anyone.
 - They stay consistent with what they themselves said and did in this scene and with what others told them in it; they don't ask what they were already told, or forget what they promised.
