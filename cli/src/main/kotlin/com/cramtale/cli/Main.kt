@@ -386,10 +386,12 @@ private fun play(o: Opts) {
             // the same passage is still waiting after /ideas: not printed again
             "/ideas" -> { e.ideas().forEach { println("  idea: ${it.ja}  (${it.en})") }; quiet = true; continue }
         }
+        val used = t.draft.used.map { it.first }.toSet()
         e.commit().forEach { System.err.println("  state: $it") }
         message = line.takeIf { it.isNotBlank() }
-        // a fresh pool each chapter (Anki's due list moves on)
-        if (e.state.scene().turn % settings.chapterTurns == 0) pool = pool()
+        // a word read today isn't offered again (as in the app); a fresh pool each chapter or when it runs low
+        pool = pool.copy(words = pool.words.filter { it.word !in used })
+        if (e.state.scene().turn % settings.chapterTurns == 0 || pool.words.size < 5) pool = pool()
     }
     println("\n== story so far ==\n" + (e.saga() ?: "(no chapter has closed yet)"))
     for (n in e.state.characterNames()) com.cramtale.core.story.StoryState.section(e.state.character(n).orEmpty(), "Remembers")

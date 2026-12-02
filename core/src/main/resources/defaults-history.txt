@@ -12,6 +12,7 @@ config/style_rules_positive.md	9719b4623bb7c55d
 config/style_sample.md	e3b0c44298fc1c14
 prompts/adjudicator.md	644134dd57ef42db
 prompts/adjudicator.md	eaa03b721a29271c
+prompts/adjudicator.md	ff94881ef6213ccb
 prompts/condense.md	a88c7168146f39e1
 prompts/director.md	3cb930e28cadea56
 prompts/director.md	6ea862a573c914dc
@@ -23,6 +24,7 @@ prompts/ideas.md	39f13b6f047909e3
 prompts/ideas.md	8f0f916bde9c27c6
 prompts/ideas.md	c2285b90ff50568c
 prompts/ideas.md	e0255b5ca28940de
+prompts/intent.md	10f54b48237d33af
 prompts/intent.md	158b4d4d5d66a141
 prompts/intent.md	1c1f914106fc9b8f
 prompts/intent.md	a50f457560911fff
@@ -112,3 +114,4 @@ prompts/writer.md	afe2f481646c5413
 prompts/writer.md	b62276f500f4b051
 prompts/writer.md	bd923d31da099278
 prompts/writer.md	ceec01a55bdbbba8
+prompts/writer.md	d6bdc305d279b9a4

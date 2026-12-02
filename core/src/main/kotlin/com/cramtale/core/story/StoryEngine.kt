@@ -580,7 +580,7 @@ class StoryEngine(
         val (corrections, adjudication) = if (message.isNullOrBlank()) emptyList<Correction>() to null else both(
             { checkMistakes(message, knownMistakeKeys, seenMistake) },
             { json(call("adjudicator", Models.CHECKS, Prompts.fill(prompts.prompt("adjudicator"), mapOf(
-                "scene" to sceneSummary(scene), "message" to message,
+                "scene" to sceneSummary(scene), "message" to message, "player" to playerKnown(),
             )), listOf(Msg(Role.USER, "Decide.")), schema = ADJUDICATOR_SCHEMA, maxTokens = 400)) },
         )
         val correctKeys = lastCorrectKeys
@@ -616,7 +616,9 @@ class StoryEngine(
         val turn = PendingTurn(state.scene().turn, message, corrections, roll, rollNote, state.scene().complication, pool)
         turn.push = push
         turn.correctKeys = correctKeys
-        turn.observable = adjudication?.optString("observable").orEmpty()
+        // silence is something the others perceive too: they draw their own conclusion instead of asking again
+        turn.observable = if (message.isNullOrBlank() && state.scene().turn > 0) SILENT
+            else adjudication?.optString("observable").orEmpty()
         if (roll != null) turn.rollAction = adjudication?.optString("action")?.takeIf { it.isNotBlank() }
         // saved before the writer runs: if that call fails, the roll and its consequence are already
         // decided and a retry resumes this turn instead of rolling again
@@ -1333,6 +1335,7 @@ class StoryEngine(
             "wrong":{"type":"string"},"right":{"type":"string"},"level":{"type":"string","enum":["error","unnatural","nitpick"]},
             "type":{"type":"string","enum":["conjugation","particle","word choice","grammar pattern","spelling","other"]},
             "reason":{"type":"string"},"key":{"type":"string"}}}}}}"""
+        const val SILENT = "The newcomer says nothing and answers no one; they just watch."
         val ADJUDICATOR_SCHEMA = """{"type":"object","additionalProperties":false,"required":["roll","action","difficulty","stakes","observable"],"properties":{
             "roll":{"type":"boolean"},"action":{"type":"string"},"difficulty":{"type":"integer"},"stakes":{"type":"string"},"observable":{"type":"string"}}}"""
         val JUDGE_SCHEMA = """{"type":"object","additionalProperties":false,"required":["violations"],"properties":{"violations":{"type":"array","items":{
