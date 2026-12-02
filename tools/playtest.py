@@ -26,6 +26,9 @@ PLAYER = """You are playing a text roleplaying game on your phone. The game is i
 (about 5,000 words) and play to practise reading. You write your character's actions and words in short, simple
 Japanese, the way a learner does (small mistakes are fine and natural). You only know what the passages showed you.
 
+The premise you chose for your story (you know this about your character; nothing else unless the story shows it):
+{premise}
+
 How you play:
 {persona}
 
@@ -53,7 +56,7 @@ def run(line):
 
 
 def player(story_text):
-    prompt = PLAYER.format(persona=persona, story=story_text[-9000:])
+    prompt = PLAYER.format(premise=premise, persona=persona, story=story_text[-9000:])
     for attempt in range(3):
         p = subprocess.run(["claude", "-p", "--model", "sonnet", "--tools", "", "--strict-mcp-config",
                             "--no-session-persistence", "--disable-slash-commands", "--setting-sources", ""],

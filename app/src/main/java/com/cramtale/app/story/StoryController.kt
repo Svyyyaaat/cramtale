@@ -385,7 +385,7 @@ class StoryController(
             counted.size to unknown.map { it.lemma }
         }
         return StoryEngine(dir, llm, costs, session, unknown,
-            settings = StoryEngine.Settings(firmStyleRules = app.firmStyleRules, length = app.passageLength.text, aimWords = app.passageLength.aim,
+            settings = StoryEngine.Settings(firmStyleRules = app.firmStyleRules, length = app.passageLength.text, aimWords = app.passageLength.aim, maxChars = app.passageLength.maxChars,
                 corrections = app.correctionLevel)).also { e ->
             engine = e
             e.onCall = { purpose -> if (isWorking) STEP_LABELS[purpose]?.let { busy = it } }

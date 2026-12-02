@@ -151,10 +151,11 @@ enum class PassageLength(
     val label: String, val text: String, val maxWords: Int,
     /** review words a passage usually carries (until measured) */ val estimate: Double,
     /** how many review words the writer is asked to aim for */ val aim: Int,
+    /** longer than this (characters, spaces aside) and the passage goes back to be cut */ val maxChars: Int,
 ) {
-    SHORT("Short", "about 100–200 Japanese characters; a quiet beat can be a few lines", 8, 3.5, 4),
-    NORMAL("Normal", "about 150–350 Japanese characters; a quiet beat can be much shorter", 15, 6.0, 7),
-    LONG("Long", "about 300–550 Japanese characters, still ending at the player's decision", 25, 10.0, 12),
+    SHORT("Short", "about 100–200 Japanese characters; a quiet beat can be a few lines", 8, 3.5, 3, 260),
+    NORMAL("Normal", "about 150–350 Japanese characters; a quiet beat can be much shorter", 15, 6.0, 5, 420),
+    LONG("Long", "about 300–550 Japanese characters, still ending at the player's decision", 25, 10.0, 9, 650),
 }
 
 /** Measures a passage against what the reader knows (backed by the matcher in the app). */
@@ -186,7 +187,9 @@ class StoryEngine(
         /** Which corrections show: 0 errors only, 1 also unnatural phrasing, 2 everything (nitpicks too). */
         val corrections: Int = 0,
         /** Review words to aim for in a passage (fewer is fine when the scene doesn't take them). */
-        val aimWords: Int = 7,
+        val aimWords: Int = 5,
+        /** a passage longer than this (characters, spaces aside) is sent back to be cut */
+        val maxChars: Int = 420,
     )
 
     val prompts = Prompts(dir).also { runCatching { StylePresets.upgrade(dir) } }
@@ -1085,6 +1088,11 @@ class StoryEngine(
                 "A reader with about 5,000 words may not know: ${words.joinToString("、")}. Where an everyday word fits naturally, use it.")
         }
         bannedHits(d.passage).forEach { out += CheckResult("banned phrase", false, "Rewrite this sentence without its stock phrase: $it") }
+        // on a phone, for a learner, a long passage is a wall: cut it rather than ask for less next time
+        d.passage.count { !it.isWhitespace() }.let { n ->
+            if (n > settings.maxChars) out += CheckResult("length", false,
+                "The passage is $n characters; cut it to under ${settings.maxChars * 4 / 5}: drop description, repeated beats and lines that don't move the scene, keep the ending where the player decides.")
+        }
         // the leak check and the judge read the same draft independently: side by side
         val (leaked, judged) = both(
             { leaks(d, t) },

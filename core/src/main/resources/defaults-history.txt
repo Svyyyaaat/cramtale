@@ -37,6 +37,7 @@ prompts/intent.md	cfce777a29cd716b
 prompts/intent.md	d2e507ffbcfa53bb
 prompts/intent.md	d58caecd0af48e15
 prompts/intent.md	e013bd101f68ba67
+prompts/intent.md	f2a4ebbb7505a5ab
 prompts/judge.md	3408b88d1b32a6b1
 prompts/judge.md	416a0b7a21907934
 prompts/judge.md	4699df7636a1582b
@@ -114,6 +115,7 @@ prompts/writer.md	63e1e3d3ffb9a1d1
 prompts/writer.md	88ca4f85fb7a5e53
 prompts/writer.md	96e65b13c16673ae
 prompts/writer.md	99d43fcbe7484e1c
+prompts/writer.md	9b660a896fb21b2c
 prompts/writer.md	9f283afdead0baad
 prompts/writer.md	a13565424335ada1
 prompts/writer.md	aaeaf03b32c0a7f5
