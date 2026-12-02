@@ -81,6 +81,7 @@ prompts/scribe.md	09c38873d4cccd49
 prompts/scribe.md	16bb4a58da40fa97
 prompts/scribe.md	46600f7744f9cdaf
 prompts/scribe.md	5312d3d3253abe29
+prompts/scribe.md	96b5351b44e70cd1
 prompts/scribe.md	9719735796c43d77
 prompts/scribe.md	a434473cff3b8924
 prompts/scribe.md	aa5e6df2251eb88e
@@ -126,6 +127,7 @@ prompts/turn.md	d5e3f3900235197c
 prompts/writer.md	05347385409ebbf5
 prompts/writer.md	0718f687de575e25
 prompts/writer.md	20ca7be4fc7954fb
+prompts/writer.md	2f718e45dd4bdde5
 prompts/writer.md	49c22574daf1a717
 prompts/writer.md	63e1e3d3ffb9a1d1
 prompts/writer.md	751d4bd6d4d7a5cb

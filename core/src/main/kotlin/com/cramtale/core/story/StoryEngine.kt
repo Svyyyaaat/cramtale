@@ -618,7 +618,9 @@ class StoryEngine(
             if (c != null) s.usedComplications += c
             state.save(s)
         }
-        val push = momentum()
+        // a continue is the player saying "show me": the world takes a step this passage
+        val push = (momentum() + if (message.isNullOrBlank() && state.scene().turn > 0) " The player let the scene go on: the world moves this " +
+            "passage (someone acts on their own aim, a clock ticks, news arrives, or cut ahead to where things happen next); at least one fact changes." else "").trim()
         val turn = PendingTurn(state.scene().turn, message, corrections, roll, rollNote, state.scene().complication, pool)
         turn.push = push
         turn.correctKeys = correctKeys
