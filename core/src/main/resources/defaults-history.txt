@@ -48,6 +48,7 @@ prompts/judge.md	4eed073c3073f8d9
 prompts/judge.md	600ed059d0a10e3e
 prompts/judge.md	61391e1a2edc5aa3
 prompts/judge.md	6fd619a670e842c5
+prompts/judge.md	94e096217383b75a
 prompts/judge.md	b541788cee6afdf2
 prompts/judge.md	d668aae3e84e2435
 prompts/knows_check.md	f682652a93422d24
@@ -75,6 +76,7 @@ prompts/scribe.md	46600f7744f9cdaf
 prompts/scribe.md	5312d3d3253abe29
 prompts/scribe.md	9719735796c43d77
 prompts/scribe.md	a434473cff3b8924
+prompts/scribe.md	aa5e6df2251eb88e
 prompts/scribe.md	b6f4c89318cd48a3
 prompts/scribe.md	c8be64b012c9bf86
 prompts/scribe.md	ca0113436efff64c
@@ -106,6 +108,7 @@ prompts/turn.md	315eb5b2c66f62e3
 prompts/turn.md	351d8bbe2dea6db1
 prompts/turn.md	46c3c0e37a23ed0e
 prompts/turn.md	4efea58c4847f4bf
+prompts/turn.md	528373451c2d46cc
 prompts/turn.md	8f22df2d56a5c6b8
 prompts/turn.md	91471f3418aa19b3
 prompts/turn.md	97c0bf7181ec4d96
@@ -115,6 +118,7 @@ prompts/writer.md	05347385409ebbf5
 prompts/writer.md	0718f687de575e25
 prompts/writer.md	20ca7be4fc7954fb
 prompts/writer.md	63e1e3d3ffb9a1d1
+prompts/writer.md	751d4bd6d4d7a5cb
 prompts/writer.md	88ca4f85fb7a5e53
 prompts/writer.md	91bdd77f673fcc71
 prompts/writer.md	96e65b13c16673ae

@@ -13,6 +13,11 @@ Everyone else in the passage is played by the game master.
 7. `contradiction`: someone states as fact something that contradicts what's established about the player's character (below) or the story so far, when the passage doesn't show them lying or mistaken.
 
 8. `agency`: the passage takes the player's decisions away or treats their character as a child: someone settles the character's plan, story, cover or next move for them as already decided, the passage treats an order to them as obeyed, someone talks to them slowly or simply as if they couldn't understand the language, the scene moves them along past a choice that was theirs (they're led, marched or dragged somewhere the player didn't agree to, when no failed roll settled it), the narration describes their face or what others read in it, or, when the player only continued, something that needed their answer or consent is settled against them (tied, taken away, searched, robbed for staying quiet). Someone asking, offering, warning or demanding is fine: the answer is still the player's.
+9. `forced_word`: one of this passage's review words ({{review}}) sits where nobody would say it: a formal or written word in a shout, casual talk or a child's mouth, or a line or detail that exists only to carry it. The fix moves it into narration, or drops it.
+10. `continuity`: an object below is called by a different name (a 鈴 becomes a 鐘), is somewhere or with someone it can't be, or is in a state it isn't, with nothing on the page causing it; or a time, count or countdown disagrees with what came before.
+
+## Things in play
+{{things}}
 
 ## What's established about the player's character
 {{player}}

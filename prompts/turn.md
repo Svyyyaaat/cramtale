@@ -30,6 +30,9 @@ Turn {{turn}}, chapter {{chapter}}.
 ### What they know that the player doesn't (game master only; reveal only through what people do or what can be found)
 {{secrets}}
 
+### Things in play (call them by exactly these names; a thing moves or changes only when something on the page does it)
+{{things}}
+
 ### Off-screen clocks (game master only; when one fills, its event happens)
 {{clocks}}
 

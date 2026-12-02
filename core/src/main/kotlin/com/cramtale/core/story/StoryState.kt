@@ -79,6 +79,21 @@ class StoryState(val dir: File) {
             extras.entries.joinToString("") { "- ${it.key}: ${it.value}\n" })
     }
 
+    private val thingsFile get() = File(stateDir, "things.md")
+
+    /**
+     * The objects that matter, each with where it is, who holds it and what state it's in: the narrator reuses
+     * these exact names and moves or changes a thing only when the page does (a bell stays a 鈴).
+     */
+    fun things(): Map<String, String> = if (!thingsFile.exists()) emptyMap() else thingsFile.readLines().mapNotNull { l ->
+        Regex("^-\\s*([^:：]+)[:：]\\s*(.+)$").find(l.trim())?.let { it.groupValues[1].trim() to it.groupValues[2].trim() }
+    }.toMap()
+
+    fun writeThings(things: Map<String, String>) {
+        stateDir.mkdirs()
+        thingsFile.writeAtomic("# Things in play (name: where, who has it, state)\n" + things.entries.joinToString("") { "- ${it.key}: ${it.value}\n" })
+    }
+
     /** The cast's names as they appear in text: タム and グエン in "グエン・ヴァン・タム", 村井 in "村井 早苗 (clerk)". */
     fun castNameParts(): Set<String> = (characterNames() + extras().keys).flatMap { n ->
         val parts = n.split(' ', '　', '・', '(', ')', '（', '）').map { it.trim() }.filter { it.isNotEmpty() }
@@ -414,6 +429,13 @@ class StoryState(val dir: File) {
                     f.writeAtomic("$body\n- (turn ${scene.turn}) ${op.fact}\n")
                     addEvent(scene.turn, scene.place, op.fact, scene.present.toSet() + PLAYER); "about the player: ${op.fact}"
                 }
+                is StateOp.Thing -> when {
+                    op.name.isBlank() -> "refused thing: no name"
+                    op.line.isBlank() || op.line.trim().lowercase() == "gone" ->
+                        if (op.name in things()) { writeThings(things() - op.name); "thing gone: ${op.name}" } else "no such thing: ${op.name}"
+                    // a long game handles many objects: the latest 25 stay (one that changes moves to the end)
+                    else -> { writeThings((things() - op.name + (op.name to op.line)).entries.toList().takeLast(25).associate { it.key to it.value }); "thing: ${op.name}: ${op.line}" }
+                }
                 is StateOp.Extra -> when {
                     op.name.isBlank() || op.line.isBlank() -> "refused extra: empty"
                     character(op.name) != null || op.name in extras() -> "already known: ${op.name}"
@@ -513,6 +535,7 @@ sealed interface StateOp {
     data class Goal(val text: String) : StateOp
     /** Someone new on the page who'll be back: a one-line extra. */
     data class Extra(val name: String, val line: String) : StateOp
+    data class Thing(val name: String, val line: String) : StateOp
     /** An extra who now matters: they get a full file (goals, limits, knows…) and their own decisions. */
     data class Promote(val name: String, val file: String) : StateOp
 
@@ -555,6 +578,7 @@ sealed interface StateOp {
                         "event" -> Happened(x, list)
                         "beat_done" -> BeatDone
                         "extra" -> Extra(x, y)
+                        "thing" -> Thing(x, y)
                         "thread" -> OpenThread(x)
                         "close_thread" -> CloseThread(x)
                         "goal" -> Goal(x)
@@ -571,7 +595,7 @@ sealed interface StateOp {
         val SCHEMA = """
         {"type":"object","additionalProperties":false,"required":["ops"],"properties":{"ops":{"type":"array","items":{
           "type":"object","additionalProperties":false,"required":["op","a","b","list","n"],"properties":{
-            "op":{"type":"string","enum":["chronicle","drop","reveal","new_secret","consequence","resolve","clock","new_clock","move","character","learns","player_fact","event","beat_done","extra","promote","thread","close_thread","goal"]},
+            "op":{"type":"string","enum":["chronicle","drop","reveal","new_secret","consequence","resolve","clock","new_clock","move","character","learns","player_fact","event","beat_done","extra","promote","thread","close_thread","goal","thing"]},
             "a":{"type":"string"},"b":{"type":"string"},"list":{"type":"array","items":{"type":"string"}},"n":{"type":"integer"}}}}}}
         """.trimIndent()
     }

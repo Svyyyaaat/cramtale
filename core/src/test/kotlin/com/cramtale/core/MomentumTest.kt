@@ -67,4 +67,15 @@ class MomentumTest {
         e.state.apply(listOf(com.cramtale.core.story.StateOp.CloseThread("T1")))
         assertFalse(e.state.threads().any { it.open }, "T1 closed")
     }
+
+    @Test
+    fun `things keep their names, move with the page, and go when they're gone`() {
+        val (e, f) = engine("""{"ops":[{"op":"thing","a":"鈴","b":"on Koharu's belt, cracked","list":[],"n":0}]}""")
+        e.playerTurn("「その鈴は？」", DuePool()); e.commit()
+        assertEquals("on Koharu's belt, cracked", e.state.things()["鈴"])
+        e.playerTurn(null, DuePool())
+        assertTrue("鈴: on Koharu's belt" in f.sent("writer").last().messages.last().text, "the narrator sees the ledger")
+        e.state.apply(listOf(com.cramtale.core.story.StateOp.Thing("鈴", "gone")))
+        assertTrue(e.state.things().isEmpty())
+    }
 }

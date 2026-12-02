@@ -734,6 +734,7 @@ class StoryEngine(
             "others" to state.extras().entries.toList().let { x -> x.filter { it.key in s.present } + x.takeLast(15) }.distinct()
                 .joinToString("; ") { "${it.key}: ${it.value}" }.ifEmpty { "none" },
             "clocks" to state.clocks().joinToString("; ") { "${it.name} ${it.filled}/${it.size}" },
+            "things" to thingsText(),
             "message" to (t.player ?: "(the player let the scene continue)"), "passage" to passage,
         )), listOf(Msg(Role.USER, "List the changes.")), schema = StateOp.SCHEMA, maxTokens = 4000, quiet = quiet)
     }
@@ -969,6 +970,7 @@ class StoryEngine(
                 "- ${c.id}: ${c.text}" + (c.dueTurn?.let { d -> if (d <= s.turn) " (DUE NOW)" else " (due turn $d)" } ?: "")
             }.ifEmpty { "nothing" },
             "clocks" to state.clocks().joinToString("\n") { "- ${it.name}: ${it.filled}/${it.size} (when full: ${it.whenFull})" }.ifEmpty { "none" },
+            "things" to thingsText(),
             "chronicle" to state.chronicle().filter { e -> e.tags.any { it in tags } }.takeLast(8).joinToString("\n") { "- ${it.text}" }.ifEmpty { "nothing yet" },
             "due_words" to t.pool.words.joinToString("、") { it.word }.ifEmpty { "none this turn" },
             "due_aim" to if (t.pool.words.isEmpty()) "" else
@@ -1101,6 +1103,7 @@ class StoryEngine(
                 "people" to state.scene().present.mapNotNull { n -> state.character(n)?.let { "### $n\n$it" } }.joinToString("\n\n")
                     .ifEmpty { "nobody but the player" } + "\n\nWhat they were meant to do:\n" + (t.intents ?: "not decided"),
                 "message" to (t.player ?: "(none: the scene continues)"), "passage" to d.passage,
+                "things" to thingsText(), "review" to d.used.joinToString("、") { it.second }.ifEmpty { "none" },
             )), listOf(Msg(Role.USER, "Check.")), schema = JUDGE_SCHEMA, maxTokens = 800)) },
         )
         leaked.forEach { out += CheckResult("leak", false, "This sentence makes the word 「${it.second}」 too easy to guess from context; keep the word, make the context less leading: ${it.first}") }
@@ -1299,6 +1302,8 @@ class StoryEngine(
         done.writeText("1\n")
     }
 
+    private fun thingsText() = state.things().entries.joinToString("\n") { "- ${it.key}: ${it.value}" }.ifEmpty { "none yet" }
+
     private fun sceneSummary(s: StoryState.Scene) =
         "Place: ${s.place}. Present: ${s.present.joinToString()}. Beat: ${s.beats.firstOrNull { !it.done }?.goal ?: "none"}.\n" +
             "Last passage: " + turnsInChapter(s.chapter).lastOrNull()?.optString("passage").orEmpty()
@@ -1349,7 +1354,7 @@ class StoryEngine(
             "roll":{"type":"boolean"},"action":{"type":"string"},"difficulty":{"type":"integer"},"stakes":{"type":"string"},"observable":{"type":"string"}}}"""
         val JUDGE_SCHEMA = """{"type":"object","additionalProperties":false,"required":["violations"],"properties":{"violations":{"type":"array","items":{
             "type":"object","additionalProperties":false,"required":["rule","quote","fix"],"properties":{
-            "rule":{"type":"string","enum":["player_voice","echo","explains","no_handoff","npc_knowledge","motive","contradiction"]},"quote":{"type":"string"},"fix":{"type":"string"}}}}}}"""
+            "rule":{"type":"string","enum":["player_voice","echo","explains","no_handoff","npc_knowledge","motive","contradiction","agency","forced_word","continuity"]},"quote":{"type":"string"},"fix":{"type":"string"}}}}}}"""
         val INTENT_SCHEMA = """{"type":"object","additionalProperties":false,"required":["notices","wants","does"],"properties":{
             "notices":{"type":"string"},"wants":{"type":"string"},"does":{"type":"string"}}}"""
         val LEAK_SCHEMA = """{"type":"object","additionalProperties":false,"required":["guesses"],"properties":{"guesses":{"type":"array","items":{"type":"string"}}}}"""
