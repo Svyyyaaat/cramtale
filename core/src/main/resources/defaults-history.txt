@@ -51,6 +51,7 @@ prompts/judge.md	6fd619a670e842c5
 prompts/judge.md	94e096217383b75a
 prompts/judge.md	b541788cee6afdf2
 prompts/judge.md	d668aae3e84e2435
+prompts/judge.md	fbcf2e91255c46e4
 prompts/knows_check.md	f682652a93422d24
 prompts/leak.md	573d779c8e2d50f4
 prompts/meaning.md	14da230f15873770
@@ -132,3 +133,4 @@ prompts/writer.md	b62276f500f4b051
 prompts/writer.md	bd923d31da099278
 prompts/writer.md	ceec01a55bdbbba8
 prompts/writer.md	d6bdc305d279b9a4
+prompts/writer.md	ef3b85959a8a6189

@@ -15,6 +15,8 @@ Everyone else in the passage is played by the game master.
 8. `agency`: the passage takes the player's decisions away or treats their character as a child: someone settles the character's plan, story, cover or next move for them as already decided, the passage treats an order to them as obeyed, someone talks to them slowly or simply as if they couldn't understand the language, the scene moves them along past a choice that was theirs (they're led, marched or dragged somewhere the player didn't agree to, when no failed roll settled it), the narration describes their face or what others read in it, or, when the player only continued, something that needed their answer or consent is settled against them (tied, taken away, searched, robbed for staying quiet). Someone asking, offering, warning or demanding is fine: the answer is still the player's.
 9. `forced_word`: one of this passage's review words ({{review}}) sits where nobody would say it: a formal or written word in a shout, casual talk or a child's mouth, or a line or detail that exists only to carry it. The fix moves it into narration, or drops it.
 10. `continuity`: an object below is called by a different name (a 鈴 becomes a 鐘), is somewhere or with someone it can't be, or is in a state it isn't, with nothing on the page causing it; or a time, count or countdown disagrees with what came before.
+11. `repeat`: someone asks, demands or urges something that they or anyone already asked, demanded or urged in the passages just before (below), or the passage replays a beat from them (the same threat, the same argument) with nothing new.
+12. `closed_end`: the passage ends on an either/or or yes/no put to the player's character (「乗るの？乗らないの？」, 「〜か、〜か」, 「今決めろ」), or on other people talking among themselves with nothing aimed at or open to the player's character. A good ending leaves a situation with several things they could do.
 
 ## Things in play
 {{things}}
@@ -29,6 +31,9 @@ Everyone else in the passage is played by the game master.
 {{people}}
 
 Return JSON `{"violations": [{"rule": ..., "quote": exact text copied from the passage, "fix": one line}]}`, or an empty list. A sentence that only describes what someone other than the player's character does is never a violation.
+
+## The passages just before (oldest first; for `repeat`)
+{{before}}
 
 ## The player's message
 {{message}}

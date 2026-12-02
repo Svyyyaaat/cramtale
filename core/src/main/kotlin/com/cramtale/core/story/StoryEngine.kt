@@ -1104,6 +1104,8 @@ class StoryEngine(
                     .ifEmpty { "nobody but the player" } + "\n\nWhat they were meant to do:\n" + (t.intents ?: "not decided"),
                 "message" to (t.player ?: "(none: the scene continues)"), "passage" to d.passage,
                 "things" to thingsText(), "review" to d.used.joinToString("、") { it.second }.ifEmpty { "none" },
+                "before" to turnsInChapter(state.scene().chapter).takeLast(3).joinToString("\n\n") { o ->
+                    (o.optString("player").takeIf { it.isNotBlank() }?.let { "> $it\n" } ?: "> (continue)\n") + o.optString("passage") }.ifEmpty { "(the story is just starting)" },
             )), listOf(Msg(Role.USER, "Check.")), schema = JUDGE_SCHEMA, maxTokens = 800)) },
         )
         leaked.forEach { out += CheckResult("leak", false, "This sentence makes the word 「${it.second}」 too easy to guess from context; keep the word, make the context less leading: ${it.first}") }
@@ -1354,7 +1356,7 @@ class StoryEngine(
             "roll":{"type":"boolean"},"action":{"type":"string"},"difficulty":{"type":"integer"},"stakes":{"type":"string"},"observable":{"type":"string"}}}"""
         val JUDGE_SCHEMA = """{"type":"object","additionalProperties":false,"required":["violations"],"properties":{"violations":{"type":"array","items":{
             "type":"object","additionalProperties":false,"required":["rule","quote","fix"],"properties":{
-            "rule":{"type":"string","enum":["player_voice","echo","explains","no_handoff","npc_knowledge","motive","contradiction","agency","forced_word","continuity"]},"quote":{"type":"string"},"fix":{"type":"string"}}}}}}"""
+            "rule":{"type":"string","enum":["player_voice","echo","explains","no_handoff","npc_knowledge","motive","contradiction","agency","forced_word","continuity","repeat","closed_end"]},"quote":{"type":"string"},"fix":{"type":"string"}}}}}}"""
         val INTENT_SCHEMA = """{"type":"object","additionalProperties":false,"required":["notices","wants","does"],"properties":{
             "notices":{"type":"string"},"wants":{"type":"string"},"does":{"type":"string"}}}"""
         val LEAK_SCHEMA = """{"type":"object","additionalProperties":false,"required":["guesses"],"properties":{"guesses":{"type":"array","items":{"type":"string"}}}}"""
@@ -1378,6 +1380,11 @@ class StoryEngine(
             "banned phrase" to "Avoid stock phrases (see the style rules); say the plain concrete thing.",
             "unknown words" to "Stay inside a 5,000-word vocabulary plus the review words; prefer the everyday word.",
             "leak" to "Don't make review words guessable from the sentence around them.",
+            "forced_word" to "Review words only where that speaker would really say them, or in narration; skip one that doesn't fit.",
+            "continuity" to "Things keep their names, places and states (the ledger); times and countdowns agree with what came before.",
+            "repeat" to "Nobody asks, demands or urges what was already asked; something new happens every passage.",
+            "closed_end" to "End on a situation with several things the player could do, never on an either/or or yes/no put to them.",
+            "length" to "Keep passages within the length: cut description and repeated beats.",
         )
 
         /** How setup reads the player's files: they replace the defaults below them, each file for what it is. */
