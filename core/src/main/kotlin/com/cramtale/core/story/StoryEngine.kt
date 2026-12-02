@@ -153,9 +153,9 @@ enum class PassageLength(
     /** how many review words the writer is asked to aim for */ val aim: Int,
     /** longer than this (characters, spaces aside) and the passage goes back to be cut */ val maxChars: Int,
 ) {
-    SHORT("Short", "about 100–200 Japanese characters; a quiet beat can be a few lines", 8, 3.5, 3, 260),
-    NORMAL("Normal", "about 150–350 Japanese characters; a quiet beat can be much shorter", 15, 6.0, 4, 420),
-    LONG("Long", "about 300–550 Japanese characters, still ending at the player's decision", 25, 10.0, 9, 650),
+    SHORT("Short", "about 100–200 Japanese characters; a quiet beat can be a few lines", 8, 3.5, 2, 260),
+    NORMAL("Normal", "about 150–350 Japanese characters; a quiet beat can be much shorter", 15, 6.0, 3, 420),
+    LONG("Long", "about 300–550 Japanese characters, still ending at the player's decision", 25, 10.0, 6, 650),
 }
 
 /** Measures a passage against what the reader knows (backed by the matcher in the app). */
@@ -187,7 +187,7 @@ class StoryEngine(
         /** Which corrections show: 0 errors only, 1 also unnatural phrasing, 2 everything (nitpicks too). */
         val corrections: Int = 0,
         /** Review words to aim for in a passage (fewer is fine when the scene doesn't take them). */
-        val aimWords: Int = 5,
+        val aimWords: Int = 3,
         /** a passage longer than this (characters, spaces aside) is sent back to be cut */
         val maxChars: Int = 420,
     )
@@ -986,7 +986,7 @@ class StoryEngine(
             "due_words" to t.pool.words.joinToString("、") { it.word }.ifEmpty { "none this turn" },
             "due_aim" to if (t.pool.words.isEmpty()) "" else
                 "Aim to fit in about ${minOf(settings.aimWords, t.pool.words.size)} of them, earlier ones in the list first, wherever they " +
-                    "belong naturally: in narration by default; in dialogue only an everyday word this speaker in this moment would really say. Never put a formal or " +
+                    "belong naturally: only where a native writer would choose that exact word for this moment anyway; in narration by default, in dialogue only an everyday word this speaker would really say. Never put a formal or " +
                     "written word in a shout or casual talk, and never add a line or a detail just to carry a word. Fewer is fine; skip any that don't fit.",
             "due_grammar" to (t.pool.grammar.map { "${it.id} (${it.meaning})" } +
                 t.pool.weakPoints.map { "correct form of: $it" }).joinToString("\n") { "- $it" }.ifEmpty { "none this turn" },
