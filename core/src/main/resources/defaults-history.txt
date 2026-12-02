@@ -14,6 +14,7 @@ prompts/adjudicator.md	644134dd57ef42db
 prompts/adjudicator.md	6b021dde9bcabae4
 prompts/adjudicator.md	6ba649cf3ea74cda
 prompts/adjudicator.md	eaa03b721a29271c
+prompts/adjudicator.md	f72eda68f94dd475
 prompts/adjudicator.md	ff94881ef6213ccb
 prompts/condense.md	a88c7168146f39e1
 prompts/director.md	3cb930e28cadea56
@@ -95,6 +96,7 @@ prompts/setup.md	4b2029e3676507da
 prompts/setup.md	4c342efc55e80215
 prompts/setup.md	57ac7e661147ec14
 prompts/setup.md	5fcef9cc8fee0427
+prompts/setup.md	767d6cde54d1d63e
 prompts/setup.md	ae0bde9ca89c1cd9
 prompts/setup.md	c5759716b16003ab
 prompts/setup.md	d31ec419aad6455b
@@ -118,6 +120,7 @@ prompts/turn.md	d5e3f3900235197c
 prompts/writer.md	05347385409ebbf5
 prompts/writer.md	0718f687de575e25
 prompts/writer.md	20ca7be4fc7954fb
+prompts/writer.md	49c22574daf1a717
 prompts/writer.md	63e1e3d3ffb9a1d1
 prompts/writer.md	751d4bd6d4d7a5cb
 prompts/writer.md	88ca4f85fb7a5e53

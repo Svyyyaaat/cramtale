@@ -154,7 +154,7 @@ enum class PassageLength(
     /** longer than this (characters, spaces aside) and the passage goes back to be cut */ val maxChars: Int,
 ) {
     SHORT("Short", "about 100–200 Japanese characters; a quiet beat can be a few lines", 8, 3.5, 3, 260),
-    NORMAL("Normal", "about 150–350 Japanese characters; a quiet beat can be much shorter", 15, 6.0, 5, 420),
+    NORMAL("Normal", "about 150–350 Japanese characters; a quiet beat can be much shorter", 15, 6.0, 4, 420),
     LONG("Long", "about 300–550 Japanese characters, still ending at the player's decision", 25, 10.0, 9, 650),
 }
 
@@ -582,7 +582,7 @@ class StoryEngine(
         // the mistakes check and the referee don't depend on each other: side by side
         val (corrections, adjudication) = if (message.isNullOrBlank()) emptyList<Correction>() to null else both(
             { checkMistakes(message, knownMistakeKeys, seenMistake) },
-            { json(call("adjudicator", Models.CHECKS, Prompts.fill(prompts.prompt("adjudicator"), mapOf(
+            { json(call("adjudicator", Models.CHARACTERS, Prompts.fill(prompts.prompt("adjudicator"), mapOf(
                 "scene" to sceneSummary(scene), "message" to message, "player" to playerKnown(),
             )), listOf(Msg(Role.USER, "Decide.")), schema = ADJUDICATOR_SCHEMA, maxTokens = 400)) },
         )
@@ -785,7 +785,9 @@ class StoryEngine(
      */
     private fun momentum(): String {
         val s = state.scene()
-        if (s.quietTurns < 2) return ""
+        // every fourth turn, whatever else is going on, the scene gives the character's own gifts something to do
+        if (s.quietTurns < 2) return if (s.turn > 0 && s.turn % 4 == 0) "This passage, put a problem or a chance in front of the player's " +
+            "character that their own ability, skill, companion or belonging (from the premise and the record) could plainly change. Put it on the page as part of the scene; never point it out." else ""
         val clock = state.clocks().filter { it.filled < it.size }.maxByOrNull { it.filled.toDouble() / it.size }
         val moved = clock?.let { c -> state.apply(listOf(StateOp.AdvanceClock(c.name, 1))); "${c.name} moved to ${c.filled + 1}/${c.size} (when full: ${c.whenFull})" }
         state.save(state.scene().also { it.quietTurns = 0 })
@@ -975,7 +977,7 @@ class StoryEngine(
             "due_words" to t.pool.words.joinToString("、") { it.word }.ifEmpty { "none this turn" },
             "due_aim" to if (t.pool.words.isEmpty()) "" else
                 "Aim to fit in about ${minOf(settings.aimWords, t.pool.words.size)} of them, earlier ones in the list first, wherever they " +
-                    "belong naturally: in narration, or in a line that this speaker in this moment would really say. Never put a formal or " +
+                    "belong naturally: in narration by default; in dialogue only an everyday word this speaker in this moment would really say. Never put a formal or " +
                     "written word in a shout or casual talk, and never add a line or a detail just to carry a word. Fewer is fine; skip any that don't fit.",
             "due_grammar" to (t.pool.grammar.map { "${it.id} (${it.meaning})" } +
                 t.pool.weakPoints.map { "correct form of: $it" }).joinToString("\n") { "- $it" }.ifEmpty { "none this turn" },

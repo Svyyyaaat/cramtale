@@ -53,6 +53,9 @@ def run(line):
            "--script", script]
     for attempt in range(3):
         p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", env=env)
+        # what the checks caught and what the rewrite left: to see whether a rule is enforced, not only written
+        with open(os.path.join(out, "checks.log"), "a", encoding="utf-8") as f:
+            f.write("".join(l + "\n" for l in p.stderr.splitlines() if "check" in l or "violation" in l or "rewrite" in l))
         if p.returncode == 0:
             return p.stdout
         with open(os.path.join(out, "errors.log"), "a", encoding="utf-8") as f:
