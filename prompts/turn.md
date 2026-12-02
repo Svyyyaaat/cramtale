@@ -9,7 +9,7 @@ Turn {{turn}}, chapter {{chapter}}.
 ### Current beat (direction, not a script: bring it in where it fits what the player does; drop it if the player has settled it)
 {{beat}}
 
-### What the player's character wants, and the open threads they know of (what their choices are about)
+### Open threads the player's character knows of (what they might act on; the player chooses)
 {{journal}}
 
 ### The game master's move this turn

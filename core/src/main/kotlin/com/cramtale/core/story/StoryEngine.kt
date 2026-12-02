@@ -353,7 +353,7 @@ class StoryEngine(
                         "and if it says who the player plays, that is the player's character. Everything below serves it.\n") +
                     // the name the player chose: exact, and `player` starts with it
                     (if (name.isBlank()) "" else "\n## The player's character's name\n${name.trim()}\n" +
-                        "Use exactly this name for the player's character (in `player` and everywhere else); everything else about them is yours to build around the premise.\n"),
+                        "Use exactly this name for the player's character (in `player` and everywhere else); everything else about them comes from the premise or from the player in play: invent nothing.\n"),
             )), listOf(Msg(Role.USER, "Create the game now, with every field filled in.")), schema = SETUP_SCHEMA, maxTokens = 16000)
         }
         val stateDir = File(dir, "state").apply { mkdirs() }
@@ -374,9 +374,6 @@ class StoryEngine(
                 if (e.optString("text").isNotBlank() && w.isNotEmpty()) state.addEvent(-1, "before the story", e.getString("text"), w)
             }
         }
-        // what the player's character wants and the ways in they know of: the journal the player reads
-        o.optString("player_goal").trim().takeIf { it.isNotEmpty() }?.let { state.apply(listOf(StateOp.Goal(it))) }
-        o.optJSONArray("leads")?.let { a -> for (i in 0 until a.length()) a.optString(i).takeIf { it.isNotBlank() }?.let { state.addThread(it) } }
         File(stateDir, "player_public.md").writeAtomic(o.optString("player_public").ifBlank { o.optString("player") } + "\n")
         val chars = o.getJSONArray("characters")
         for (i in 0 until chars.length()) chars.getJSONObject(i).let { state.writeCharacter(it.getString("name"), it.getString("file")) }
@@ -792,11 +789,9 @@ class StoryEngine(
     }
 
     /** The player's journal as the game master sees it (and the player does, in the story info). */
-    private fun journal(): String {
-        val goal = state.goal() ?: "(not set: what they said they want, or survive and find their footing)"
-        val open = state.threads().filter { it.open }.takeLast(8)
-        return "Wants: $goal\nOpen threads they know of:\n" + open.joinToString("\n") { "- ${it.id}: ${it.text}" }.ifEmpty { "- none yet" }
-    }
+    // what the player's character wants is never written down for them: the player shows it by playing
+    private fun journal(): String =
+        state.threads().filter { it.open }.takeLast(8).joinToString("\n") { "- ${it.id}: ${it.text}" }.ifEmpty { "- none yet" }
 
     // ------------------------------------------------------------------ long memory
 
@@ -1439,9 +1434,9 @@ class StoryEngine(
         val REMEMBER_SCHEMA = """{"type":"object","additionalProperties":false,"required":["remembers"],"properties":{"remembers":{"type":"string"}}}"""
         val KNOWS_SCHEMA = """{"type":"object","additionalProperties":false,"required":["knows"],"properties":{"knows":{"type":"string"}}}"""
 
-        val SETUP_SCHEMA = """{"type":"object","additionalProperties":false,"required":["title","world","player","player_hidden","player_goal","leads","history","player_public","characters","extras","secrets","clocks","complications","ambience","opening"],"properties":{
+        val SETUP_SCHEMA = """{"type":"object","additionalProperties":false,"required":["title","world","player","history","player_public","characters","extras","secrets","clocks","complications","ambience","opening"],"properties":{
             "title":{"type":"string"},
-            "world":{"type":"string"},"player":{"type":"string"},"player_hidden":{"type":"string"},"player_goal":{"type":"string"},"leads":{"type":"array","items":{"type":"string"}},"history":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["text","witnesses"],"properties":{"text":{"type":"string"},"witnesses":{"type":"array","items":{"type":"string"}}}}},"player_public":{"type":"string"},
+            "world":{"type":"string"},"player":{"type":"string"},"history":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["text","witnesses"],"properties":{"text":{"type":"string"},"witnesses":{"type":"array","items":{"type":"string"}}}}},"player_public":{"type":"string"},
             "characters":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["name","file"],"properties":{"name":{"type":"string"},"file":{"type":"string"}}}},
             "extras":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["name","line"],"properties":{"name":{"type":"string"},"line":{"type":"string"}}}},
             "secrets":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["text","knows"],"properties":{"text":{"type":"string"},"knows":{"type":"array","items":{"type":"string"}}}}},

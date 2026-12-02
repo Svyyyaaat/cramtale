@@ -16,8 +16,10 @@ prompts/condense.md	a88c7168146f39e1
 prompts/director.md	3cb930e28cadea56
 prompts/director.md	6ea862a573c914dc
 prompts/director.md	7cbf277c440278ee
+prompts/director.md	dd114b5e63bee08c
 prompts/director.md	e19192516fdf93aa
 prompts/ideas.md	2908c42394563729
+prompts/ideas.md	39f13b6f047909e3
 prompts/ideas.md	8f0f916bde9c27c6
 prompts/ideas.md	c2285b90ff50568c
 prompts/ideas.md	e0255b5ca28940de
@@ -65,6 +67,7 @@ prompts/scribe.md	9719735796c43d77
 prompts/scribe.md	b6f4c89318cd48a3
 prompts/scribe.md	c8be64b012c9bf86
 prompts/scribe.md	ca0113436efff64c
+prompts/scribe.md	caf8e9968ffaffc3
 prompts/scribe.md	fbcd14e8632c9542
 prompts/setup.md	0acb34b3488eed22
 prompts/setup.md	0c3396807b55d55c
@@ -78,6 +81,7 @@ prompts/setup.md	57ac7e661147ec14
 prompts/setup.md	5fcef9cc8fee0427
 prompts/setup.md	ae0bde9ca89c1cd9
 prompts/setup.md	c5759716b16003ab
+prompts/setup.md	d31ec419aad6455b
 prompts/setup.md	d85539029951c09b
 prompts/setup.md	ecf5ff51d866b974
 prompts/setup.md	fe4a79f7cc2b2a5e
@@ -93,6 +97,7 @@ prompts/turn.md	8f22df2d56a5c6b8
 prompts/turn.md	91471f3418aa19b3
 prompts/turn.md	97c0bf7181ec4d96
 prompts/turn.md	cc15a8969ef26c28
+prompts/turn.md	d5e3f3900235197c
 prompts/writer.md	05347385409ebbf5
 prompts/writer.md	0718f687de575e25
 prompts/writer.md	20ca7be4fc7954fb
@@ -103,4 +108,5 @@ prompts/writer.md	a13565424335ada1
 prompts/writer.md	aaeaf03b32c0a7f5
 prompts/writer.md	afe2f481646c5413
 prompts/writer.md	b62276f500f4b051
+prompts/writer.md	bd923d31da099278
 prompts/writer.md	ceec01a55bdbbba8

@@ -241,8 +241,7 @@ class Shots {
             current = ShownTurn(null, emptyList(), ShownPassage(0, text, spans(text), emptyList(), emptySet(), emptyMap(), emptyList(), emptyList())),
             busy = null, error = null, proposals = emptyList(), tapVersion = 0, isTapped = { false }, statusOf = { Status.DECK },
             onBack = {}, onTap = { _, _ -> }, onGrammar = {}, onReroll = {}, onEdit = {}, onSend = {}, onDecide = { _, _ -> },
-            intro = "狐火堂という小さな菓子屋の二代目。父の借金が残っていて、春祭りまでに返さなければならない。", onInfo = {}, teach = true,
-            introGoal = "春祭りまでに借金を返して、店を守りたい。")
+            onInfo = {}, teach = true)
     }
 
     @Test fun d6_story_info() = shot {
@@ -251,7 +250,6 @@ class Shots {
             listOf("榊", "コガネ", "ミナ"),
             listOf(1 to "Sakaki from the guild brought the festival papers and a threat: sign, or lose the shop's permit. Kogane, the cat, watched."),
             listOf("供える" to true, "組合" to false, "許可" to true, "書類" to true, "保証人" to true, "手間" to false),
-            goal = "春祭りまでに借金を返して、店を守りたい。",
             threads = listOf("榊さんは組合の誰かに借りがあるらしい。", "祭りの菓子の注文が、まだ一つも来ていない。")))
     }
 

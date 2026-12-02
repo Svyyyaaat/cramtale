@@ -413,10 +413,6 @@ fun StoryContent(
     reply: String = "", onReply: (String) -> Unit = {}, onRetry: (() -> Unit)? = null, onVersion: (Int) -> Unit = {},
     /** A word in an earlier passage: looked up only, never graded. */
     onLookup: (Span, ShownPassage) -> Unit = { _, _ -> },
-    /** Who you are in the story, shown above the first passage. */
-    intro: String? = null,
-    /** What you want, under it. */
-    introGoal: String? = null,
     /** Why there are no review words (no AnkiDroid, nothing due…), shown above the reply box. */
     notice: String? = null,
     listening: Boolean = false,
@@ -454,19 +450,6 @@ fun StoryContent(
         }
         LazyColumn(Modifier.weight(1f), state = listState, contentPadding = PaddingValues(horizontal = 22.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            if (intro != null && history.isEmpty()) item {
-                PaperCard {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        IconTile(Icons.Filled.Person, MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer, 32.dp)
-                        Text("You are", style = MaterialTheme.typography.titleSmall)
-                    }
-                    Text(intro, style = MaterialTheme.typography.bodyLarge)
-                    introGoal?.let { g ->
-                        Text("You want", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.accent)
-                        Text(g, style = MaterialTheme.typography.bodyLarge)
-                    }
-                }
-            }
             if (teach && current != null) item { TeachTaps(onTaught) }
             items(history) { t ->
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -614,11 +597,7 @@ fun StoryScreen(state: AppState, onBack: () -> Unit) {
     var picked by remember { mutableStateOf<Pair<Span, ShownPassage>?>(null) }
     var lookupOnly by remember { mutableStateOf(false) }
     var info by remember { mutableStateOf<StoryController.StoryInfo?>(null) }
-    var role by remember { mutableStateOf<String?>(null) }
     var infoWanted by remember { mutableStateOf(false) }
-    // read again when a passage shows: an older story's sheet is split while it opens, and only then shown
-    var goal by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(story.current?.passage?.turn) { role = withContext(Dispatchers.IO) { story.role() }; goal = withContext(Dispatchers.IO) { story.goal() } }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { state.speaker.stop() } }
     LaunchedEffect(infoWanted) { if (infoWanted) { info = withContext(Dispatchers.IO) { story.storyInfo() }; infoWanted = false } }
     var grammar by remember { mutableStateOf<GrammarPatterns.Found?>(null) }
@@ -644,7 +623,7 @@ fun StoryScreen(state: AppState, onBack: () -> Unit) {
         reply = story.replyDraft, onReply = { story.replyDraft = it }, onRetry = story.retry,
         onVersion = { story.selectVersion(it); tapVersion++ },
         onLookup = { s, p -> lookupOnly = true; picked = s to p },
-        intro = role, introGoal = goal, onInfo = { infoWanted = true },
+        onInfo = { infoWanted = true },
         notice = state.speaker.problem() ?: story.ankiNote,
         listening = state.speaker.speaking,
         draft = story.draft, study = story.study, sending = story.sending,
@@ -706,11 +685,7 @@ fun StoryInfoBody(info: StoryController.StoryInfo) {
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("The story so far", style = MaterialTheme.typography.titleLarge)
-        // the journal first: what you're after and what's open, the handles you have on the story
-        info.goal?.let {
-            Text("What you want", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.accent)
-            Text(it, style = MaterialTheme.typography.bodyLarge)
-        }
+        // what's open first: the handles you have on the story (what to do with them is yours)
         if (info.threads.isNotEmpty()) {
             Text("Open threads", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.accent)
             info.threads.asReversed().forEach { Text("· $it", style = MaterialTheme.typography.bodyMedium) }
