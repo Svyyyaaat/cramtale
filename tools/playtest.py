@@ -9,6 +9,7 @@ rubric reviewer reads: world setup, passages, `> ` player lines) and keeps the s
 Needs `claude` on PATH; run from the repo root (local/jmdict.sqlite, local/deck.jsonl).
 """
 import os
+import random
 import re
 import subprocess
 import sys
@@ -16,6 +17,10 @@ import sys
 cli, out, premise_file, persona_file, turns = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], int(sys.argv[5])
 premise = open(premise_file, encoding="utf-8").read().strip()
 persona = open(persona_file, encoding="utf-8").read().strip()
+# "[continue 0.5]" in a persona: that share of turns is a plain continue, whatever the player model would write
+m = re.search(r"\[continue ([0-9.]+)\]", persona)
+continue_rate = float(m.group(1)) if m else 0.0
+persona = re.sub(r"\[continue [0-9.]+\]", "", persona).strip()
 os.makedirs(out, exist_ok=True)
 story = os.path.join(out, "story")
 script = os.path.join(out, "line.txt")
@@ -93,7 +98,7 @@ def player_view(t):
 
 
 for i in range(done, turns):
-    line = player(player_view(text))
+    line = "" if random.random() < continue_rate else player(player_view(text))
     new = passages_only(run(line))
     text += f"\n> {line}\n{new}\n"
     open(transcript, "w", encoding="utf-8").write(text)
