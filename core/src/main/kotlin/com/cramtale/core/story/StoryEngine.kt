@@ -806,12 +806,12 @@ class StoryEngine(
         val stayed = turnsInChapter(s.chapter).takeLastWhile { it.optString("place") == s.place }.size
         val restless = if (stayed >= 5) " The story has stayed at ${s.place} for $stayed passages: this passage moves it (to a new place, " +
             "or someone or something arrives and changes the scene for good)." else ""
-        // every fourth turn, whatever else is going on, the scene gives the character's own gifts something to do
+        // every third turn, whatever else is going on, the scene gives the character's own gifts something to do
         val spine = when {
-            s.turn > 0 && s.turn % 4 == 0 -> "This passage, put a problem or a chance in front of the player's " +
+            s.turn > 0 && s.turn % 3 == 0 -> "This passage, put a problem or a chance in front of the player's " +
                 "character that their own ability, skill, companion or belonging (from the premise and the record) could plainly change. Put it on the page as part of the scene; never point it out."
             // in between, the premise's own strangeness comes back, so the story's spine never drops out of play
-            s.turn % 4 == 2 -> "This passage, the premise's central mystery or strange element (the thing the story is about) is back in view: " +
+            s.turn % 3 == 1 && s.turn > 1 -> "This passage, the premise's central mystery or strange element (the thing the story is about) is back in view: " +
                 "someone wants something from it, it changes, or a new trace of it turns up. Not a recap: something new about it."
             else -> ""
         }
