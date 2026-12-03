@@ -88,6 +88,7 @@ prompts/scribe.md	09c38873d4cccd49
 prompts/scribe.md	16bb4a58da40fa97
 prompts/scribe.md	1ed0724456432c9b
 prompts/scribe.md	46600f7744f9cdaf
+prompts/scribe.md	4afa9924868d30c7
 prompts/scribe.md	5312d3d3253abe29
 prompts/scribe.md	96b5351b44e70cd1
 prompts/scribe.md	9719735796c43d77
@@ -123,9 +124,11 @@ prompts/simple.md	14b3f0f5f824faf1
 prompts/simple.md	67fd10decb7e65d1
 prompts/simple.md	9590734b03604248
 prompts/simple.md	9c90f8410f90ac0f
+prompts/simple.md	bb6114777e88d47b
 prompts/simple_turn.md	6e4288a794a1499d
 prompts/simple_turn.md	8eba5327cca6626c
 prompts/simple_turn.md	9ad7042665449a17
+prompts/simple_turn.md	9d8c87a802b4fa52
 prompts/style_picker.md	9cca079d4411fee2
 prompts/style_picker.md	bd9d51280ffbb58c
 prompts/summary.md	729ce6b9ae001da3

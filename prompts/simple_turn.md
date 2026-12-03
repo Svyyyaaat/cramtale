@@ -1,6 +1,7 @@
 ## Now
 Place: {{place}}. Present: {{present}}.
-{{start}}
+{{start}}{{luck}}
+
 ### People
 {{characters}}
 
