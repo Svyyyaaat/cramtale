@@ -1138,6 +1138,7 @@ class StoryEngine(
                     .ifEmpty { "nobody but the player" } + "\n\nWhat they were meant to do:\n" + (t.intents ?: "not decided"),
                 "message" to (t.player ?: "(none: the scene continues)"), "passage" to d.passage,
                 "things" to thingsText(), "review" to d.used.joinToString("、") { it.second }.ifEmpty { "none" },
+                "push" to t.push.ifEmpty { "none" }, "roll" to (t.roll?.let { "${it.outcome.label}: ${t.rollAction ?: ""}" } ?: "no roll this turn"),
                 "before" to turnsInChapter(state.scene().chapter).takeLast(3).joinToString("\n\n") { o ->
                     (o.optString("player").takeIf { it.isNotBlank() }?.let { "> $it\n" } ?: "> (continue)\n") + o.optString("passage") }.ifEmpty { "(the story is just starting)" },
             )), listOf(Msg(Role.USER, "Check.")), schema = JUDGE_SCHEMA, maxTokens = 800)) },
@@ -1393,7 +1394,7 @@ class StoryEngine(
             "roll":{"type":"boolean"},"action":{"type":"string"},"difficulty":{"type":"integer"},"edge":{"type":"integer"},"stakes":{"type":"string"},"observable":{"type":"string"}}}"""
         val JUDGE_SCHEMA = """{"type":"object","additionalProperties":false,"required":["violations"],"properties":{"violations":{"type":"array","items":{
             "type":"object","additionalProperties":false,"required":["rule","quote","fix"],"properties":{
-            "rule":{"type":"string","enum":["player_voice","echo","explains","no_handoff","npc_knowledge","motive","contradiction","agency","forced_word","continuity","repeat","closed_end"]},"quote":{"type":"string"},"fix":{"type":"string"}}}}}}"""
+            "rule":{"type":"string","enum":["player_voice","echo","explains","no_handoff","npc_knowledge","motive","contradiction","agency","forced_word","continuity","repeat","closed_end","push","outcome"]},"quote":{"type":"string"},"fix":{"type":"string"}}}}}}"""
         val INTENT_SCHEMA = """{"type":"object","additionalProperties":false,"required":["notices","wants","does"],"properties":{
             "notices":{"type":"string"},"wants":{"type":"string"},"does":{"type":"string"}}}"""
         val LEAK_SCHEMA = """{"type":"object","additionalProperties":false,"required":["guesses"],"properties":{"guesses":{"type":"array","items":{"type":"string"}}}}"""
@@ -1423,6 +1424,8 @@ class StoryEngine(
             "repeat" to "Nobody asks, demands or urges what was already asked; something new happens every passage.",
             "closed_end" to "End on a situation with several things the player could do, never on an either/or or yes/no put to them.",
             "length" to "Keep passages within the length: cut description and repeated beats.",
+            "push" to "Do what the turn's push asks, in the passage itself.",
+            "outcome" to "Honour the roll: a success stays won, a cost doesn't undo the gain, a failure doesn't get them what they tried for.",
         )
 
         /** How setup reads the player's files: they replace the defaults below them, each file for what it is. */

@@ -17,6 +17,8 @@ Everyone else in the passage is played by the game master.
 10. `continuity`: an object below is called by a different name (a 鈴 becomes a 鐘), is somewhere or with someone it can't be, or is in a state it isn't, with nothing on the page causing it; or a time, count or countdown disagrees with what came before.
 11. `repeat`: someone asks, demands or urges something that they or anyone already asked, demanded or urged in the passages just before (below), or the passage replays a beat from them (the same threat, the same argument) with nothing new.
 12. `closed_end`: the passage ends on an either/or or yes/no put to the player's character (「乗るの？乗らないの？」, 「〜か、〜か」, 「今決めろ」), or on other people talking among themselves with nothing aimed at or open to the player's character. A good ending leaves a situation with several things they could do.
+13. `push`: the game master required this passage to do something (below, under The push) and the passage plainly doesn't do it. Quote the sentence where it should have gone; the fix says what to put there. Not a violation when the push is "none" or the passage does it in any form.
+14. `outcome`: the roll (below) isn't honoured: after a success, the passage takes the win back, spoils it or brings new trouble straight on top of it; after a success at a cost, the cost undoes the gain; after a failure, the player's character gets what they tried for anyway.
 
 ## Things in play
 {{things}}
@@ -34,6 +36,12 @@ Return JSON `{"violations": [{"rule": ..., "quote": exact text copied from the p
 
 ## The passages just before (oldest first; for `repeat`)
 {{before}}
+
+## The push
+{{push}}
+
+## The roll
+{{roll}}
 
 ## The player's message
 {{message}}
