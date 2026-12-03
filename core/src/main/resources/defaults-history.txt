@@ -118,6 +118,8 @@ prompts/setup.md	d31ec419aad6455b
 prompts/setup.md	d85539029951c09b
 prompts/setup.md	ecf5ff51d866b974
 prompts/setup.md	fe4a79f7cc2b2a5e
+prompts/simple.md	67fd10decb7e65d1
+prompts/simple_turn.md	8eba5327cca6626c
 prompts/style_picker.md	9cca079d4411fee2
 prompts/style_picker.md	bd9d51280ffbb58c
 prompts/summary.md	729ce6b9ae001da3

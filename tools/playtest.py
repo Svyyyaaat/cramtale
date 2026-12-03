@@ -50,7 +50,7 @@ def run(line):
         f.write(line + "\n" if line is not None else "")
     cmd = [os.path.join(cli, "bin", "cli"), "play", "--dir", story, "--jmdict", "local/jmdict.sqlite",
            "--deck", "local/deck.jsonl", "--claude-code", "yes", "--chapter-turns", "12", "--seed", premise,
-           "--script", script]
+           "--script", script] + (["--simple", "yes"] if os.environ.get("SIMPLE") else [])
     for attempt in range(3):
         p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", env=env)
         # what the checks caught and what the rewrite left: to see whether a rule is enforced, not only written

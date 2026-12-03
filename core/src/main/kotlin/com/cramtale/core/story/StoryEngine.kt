@@ -190,6 +190,11 @@ class StoryEngine(
         val aimWords: Int = 3,
         /** a passage longer than this (characters, spaces aside) is sent back to be cut */
         val maxChars: Int = 380,
+        /**
+         * One narrator call per turn with a short prompt (simple.md), like a plain roleplay app: no referee or dice,
+         * no per-person intents, no director beats, no judge or rewrite. The scribe still keeps the records.
+         */
+        val simple: Boolean = false,
     )
 
     val prompts = Prompts(dir).also { runCatching { StylePresets.upgrade(dir) } }
@@ -224,7 +229,7 @@ class StoryEngine(
     /** No session yet, or the player has been away long enough that the world should move. */
     fun needsNewSession(now: Long = System.currentTimeMillis()): Boolean {
         val s = state.scene()
-        return s.session == 0 || s.beats.isEmpty() || s.sessionDue || now - s.lastActive > settings.sessionGapMs
+        return s.session == 0 || (s.beats.isEmpty() && !settings.simple) || s.sessionDue || now - s.lastActive > settings.sessionGapMs
     }
 
     /**
@@ -519,6 +524,13 @@ class StoryEngine(
     }
 
     fun startSession(pool: DuePool): List<String> {
+        if (settings.simple) {
+            // nothing to plan: the narrator follows the player
+            val s = state.scene()
+            s.session += 1; s.movedForSession = s.session; s.sessionDue = false; s.lastActive = System.currentTimeMillis()
+            state.save(s)
+            return emptyList()
+        }
         runCatching { checkKnows() }
         runCatching { splitPlayerSheet() }
         val scene = state.scene()
@@ -580,7 +592,8 @@ class StoryEngine(
         maybeNewChapter()
         val scene = state.scene()
         // the mistakes check and the referee don't depend on each other: side by side
-        val (corrections, adjudication) = if (message.isNullOrBlank()) emptyList<Correction>() to null else both(
+        val (corrections, adjudication) = if (message.isNullOrBlank()) emptyList<Correction>() to null
+            else if (settings.simple) checkMistakes(message, knownMistakeKeys, seenMistake) to null else both(
             { checkMistakes(message, knownMistakeKeys, seenMistake) },
             { json(call("adjudicator", Models.CHARACTERS, Prompts.fill(prompts.prompt("adjudicator"), mapOf(
                 "scene" to sceneSummary(scene), "message" to message, "player" to playerKnown(),
@@ -606,7 +619,7 @@ class StoryEngine(
         // one complication per scene: a new beat draws a new one
         val s = state.scene()
         val beat = s.beats.firstOrNull { !it.done }
-        if (s.complicationFor != beat?.goal) {
+        if (!settings.simple && s.complicationFor != beat?.goal) {
             val table = Complications.parse(prompts.config("complications.md").orEmpty())
             // a long game uses every one: the oldest come back (not the last few)
             if (s.usedComplications.isNotEmpty() && table.unused(s.usedComplications) == 0)
@@ -619,7 +632,7 @@ class StoryEngine(
             state.save(s)
         }
         // a continue is the player saying "show me": the world takes a step this passage
-        val push = (momentum() + if (message.isNullOrBlank() && state.scene().turn > 0) " The player let the scene go on: the world moves this " +
+        val push = if (settings.simple) "" else (momentum() + if (message.isNullOrBlank() && state.scene().turn > 0) " The player let the scene go on: the world moves this " +
             "passage (someone acts on their own aim, a clock ticks, news arrives, or cut ahead to where things happen next); at least one fact changes." else "").trim()
         val turn = PendingTurn(state.scene().turn, message, corrections, roll, rollNote, state.scene().complication, pool)
         turn.push = push
@@ -641,7 +654,7 @@ class StoryEngine(
         val t = pending ?: error("no pending turn")
         if (!t.ready) {
             // who does what, decided per person from what they know, before the writer sees anything
-            if (t.intents == null) { t.intents = decideIntents(t); savePending() }
+            if (t.intents == null && !settings.simple) { t.intents = decideIntents(t); savePending() }
             val d = write(t)
             synchronized(this) { t.drafts += d; t.current = 0 }
             savePending()
@@ -942,7 +955,7 @@ class StoryEngine(
     }
 
     private fun writerSystem(): List<Msg> {
-        val fixed = Prompts.fill(prompts.prompt("writer"), mapOf(
+        val fixed = Prompts.fill(prompts.prompt(if (settings.simple) "simple" else "writer"), mapOf(
             // the fixed (cached) prompt must not change from turn to turn: no clocks here, they're in the packet
             "plot" to prompts.config("plot.md"), "world" to state.world().substringBefore("## Clocks").trim() + "\n\n## The player's character\n" + playerText(),
             "style_sample" to prompts.config("style_sample.md"),
@@ -982,7 +995,7 @@ class StoryEngine(
                 inPlay.map { n -> "- $n (not here)" } + listOfNotNull((away.size - inPlay.size).takeIf { it > 0 }?.let { "- ($it others not in play lately)" }) } +
             listOfNotNull(extrasBlock(names).trim().takeIf { it.isNotEmpty() })
         val tags = names + s.place
-        return Prompts.fill(prompts.prompt("turn"), mapOf(
+        return Prompts.fill(prompts.prompt(if (settings.simple) "simple_turn" else "turn"), mapOf(
             "player" to playerText(), "player_public" to playerPublic(),
             "intents" to (t.intents ?: "not decided"),
             "record" to sceneRecord(s),
@@ -1014,6 +1027,7 @@ class StoryEngine(
                 t.pool.weakPoints.map { "correct form of: $it" }).joinToString("\n") { "- $it" }.ifEmpty { "none this turn" },
             "opening" to if (s.openingsThisSession > 0 && beat != null) "\n(This beat was planned so a practised point can come up naturally. Don't force it.)\n" else "",
             "fixes" to recentSlips(),
+            "start" to if (s.turn == 0 && beat != null) "\nThe story opens here: ${beat.goal} Start with the player's character, in the first lines; bring the others in one or two at a time.\n" else "",
             "length" to settings.length,
             "style_rules" to prompts.config(if (settings.firmStyleRules) "style_rules_firm.md" else "style_rules_positive.md").orEmpty().trim(),
             "style_line" to (prompts.config("style_line.txt")?.trim()?.takeIf { it.isNotEmpty() } ?: "Plain, concrete prose."),
@@ -1048,6 +1062,8 @@ class StoryEngine(
         val first = retry(3) { parseDraft(call("writer", Models.WRITER, system.first().text, messages, schema = WRITER_SCHEMA,
             maxTokens = 10000, cacheSystem = true, extraSystem = system.drop(1), onPassage = { onDraft("writing", it, false) }), t) }
         onDraft("writing", first.passage, true)
+        // a plain roleplay turn: what the narrator wrote is the passage (cheap checks are only logged)
+        if (settings.simple) return first.copy(checks = cheapChecks(first.passage))
         val problems = problems(first, t)
         if (problems.isEmpty()) return first.copy(checks = first.checks + CheckResult("all checks", true, ""))
         val raw = JSONObject().put("passage", first.passage).put("used", JSONArray(first.used.map { JSONObject().put("word", it.first).put("form", it.second) }))
