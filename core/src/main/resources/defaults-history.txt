@@ -126,6 +126,7 @@ prompts/simple.md	67fd10decb7e65d1
 prompts/simple.md	9590734b03604248
 prompts/simple.md	9c90f8410f90ac0f
 prompts/simple.md	bb6114777e88d47b
+prompts/simple.md	cdf2eda4be6e7bea
 prompts/simple_turn.md	6e4288a794a1499d
 prompts/simple_turn.md	8eba5327cca6626c
 prompts/simple_turn.md	9ad7042665449a17
@@ -146,6 +147,7 @@ prompts/turn.md	cc15a8969ef26c28
 prompts/turn.md	d5e3f3900235197c
 prompts/voice.md	a170ea905812b0ec
 prompts/voice.md	a53bf5e6a536d144
+prompts/voice.md	e52c5a93a0f5b160
 prompts/writer.md	027d76da958cbec5
 prompts/writer.md	05347385409ebbf5
 prompts/writer.md	0718f687de575e25
