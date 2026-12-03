@@ -1063,7 +1063,7 @@ class StoryEngine(
             maxTokens = 10000, cacheSystem = true, extraSystem = system.drop(1), onPassage = { onDraft("writing", it, false) }), t) }
         onDraft("writing", first.passage, true)
         // a plain roleplay turn: what the narrator wrote is the passage, unless it's too long for a phone
-        val problems = if (settings.simple) listOfNotNull(lengthProblem(first.passage)) else problems(first, t)
+        val problems = if (settings.simple) listOfNotNull(lengthProblem(first.passage)) + voiceProblems(first, t) else problems(first, t)
         if (settings.simple && problems.isEmpty()) return first.copy(checks = cheapChecks(first.passage))
         if (problems.isEmpty()) return first.copy(checks = first.checks + CheckResult("all checks", true, ""))
         val raw = JSONObject().put("passage", first.passage).put("used", JSONArray(first.used.map { JSONObject().put("word", it.first).put("form", it.second) }))
@@ -1097,6 +1097,19 @@ class StoryEngine(
         val n = lines.takeWhile { l -> l.isBlank() || (l.trim().length >= 2 && said.contains(l.trim())) }.size
         return if (n == 0 || n == lines.size) passage else lines.drop(n).joinToString("\n").trim()
     }
+
+    /** Simple mode's one model check: lines, thoughts or choices written for the player's character (cheap model). */
+    private fun voiceProblems(d: Draft, t: PendingTurn): List<CheckResult> = runCatching {
+        val o = json(call("voice", Models.CHECKS, Prompts.fill(prompts.prompt("voice"), mapOf(
+            "player" to playerPublic(), "message" to (t.player ?: "(none: the player only continued)"), "passage" to d.passage,
+        )), listOf(Msg(Role.USER, "Check.")), schema = VOICE_SCHEMA, maxTokens = 500))
+        val a = o.optJSONArray("violations") ?: return@runCatching emptyList()
+        (0 until a.length()).map { a.getJSONObject(it) }.mapNotNull { v ->
+            val q = v.optString("quote").trim().trim('「', '」')
+            if (q.isEmpty() || q !in d.passage) null
+            else CheckResult("player_voice", false, "player_voice: 「$q」. ${v.optString("fix")} The player's character says and decides only what the player wrote.")
+        }
+    }.getOrDefault(emptyList())
 
     private fun lengthProblem(passage: String): CheckResult? = passage.count { !it.isWhitespace() }.let { n ->
         if (n <= settings.maxChars) null else CheckResult("length", false,
@@ -1421,6 +1434,8 @@ class StoryEngine(
         val JUDGE_SCHEMA = """{"type":"object","additionalProperties":false,"required":["violations"],"properties":{"violations":{"type":"array","items":{
             "type":"object","additionalProperties":false,"required":["rule","quote","fix"],"properties":{
             "rule":{"type":"string","enum":["player_voice","echo","explains","no_handoff","npc_knowledge","motive","contradiction","agency","forced_word","continuity","repeat","closed_end","push","outcome"]},"quote":{"type":"string"},"fix":{"type":"string"}}}}}}"""
+        val VOICE_SCHEMA = """{"type":"object","additionalProperties":false,"required":["violations"],"properties":{"violations":{"type":"array","items":{
+            "type":"object","additionalProperties":false,"required":["quote","fix"],"properties":{"quote":{"type":"string"},"fix":{"type":"string"}}}}}}"""
         val INTENT_SCHEMA = """{"type":"object","additionalProperties":false,"required":["notices","wants","does"],"properties":{
             "notices":{"type":"string"},"wants":{"type":"string"},"does":{"type":"string"}}}"""
         val LEAK_SCHEMA = """{"type":"object","additionalProperties":false,"required":["guesses"],"properties":{"guesses":{"type":"array","items":{"type":"string"}}}}"""

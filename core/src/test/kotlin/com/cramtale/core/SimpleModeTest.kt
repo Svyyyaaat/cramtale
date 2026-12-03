@@ -19,7 +19,7 @@ class SimpleModeTest {
 
     private fun engine(passage: String): Pair<StoryEngine, FakeLlm> {
         val f = FakeLlm(mapOf("setup" to setup, "knows_check" to """{"knows":"x"}""",
-            "mistakes" to """{"errors":[],"correct_keys":[]}""", "scribe" to """{"ops":[]}""",
+            "mistakes" to """{"errors":[],"correct_keys":[]}""", "scribe" to """{"ops":[]}""", "voice" to """{"violations":[]}""",
             "writer" to """{"passage":"$passage","used":[],"grammar":[]}"""))
         val e = StoryEngine(Files.createTempDirectory("simple").toFile(), f, CostLog(null), "s", settings = StoryEngine.Settings(simple = true))
         e.setup("")
@@ -34,6 +34,7 @@ class SimpleModeTest {
         e.playerTurn("「舟を貸して」", DuePool()); e.commit()
         listOf("director", "adjudicator", "intent", "judge", "leak", "rewrite").forEach { assertEquals(0, f.sent(it).size, "$it isn't called") }
         assertEquals(2, f.sent("writer").size)
+        assertEquals(2, f.sent("voice").size, "the one cheap check: speaking for the player")
         val first = f.sent("writer").first().let { r -> r.system.joinToString { it.text } + r.messages.joinToString { it.text } }
         assertTrue("Your aim is a story they can't put down" in first)
         assertTrue("The story opens here: Koharu needs a decision now." in first)
