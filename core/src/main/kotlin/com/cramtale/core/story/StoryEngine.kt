@@ -1027,12 +1027,6 @@ class StoryEngine(
                 t.pool.weakPoints.map { "correct form of: $it" }).joinToString("\n") { "- $it" }.ifEmpty { "none this turn" },
             "opening" to if (s.openingsThisSession > 0 && beat != null) "\n(This beat was planned so a practised point can come up naturally. Don't force it.)\n" else "",
             "fixes" to recentSlips(),
-            // simple mode's hidden roll: drawn once with the packet (a reroll keeps it); the narrator decides whether anything was at risk
-            "luck" to if (!settings.simple || t.player.isNullOrBlank()) "" else when (dice.roll(0, bonus = 3).outcome) {
-                Dice.Outcome.SUCCESS -> "\nIf what the player's character tries this turn is risky or contested, it works cleanly."
-                Dice.Outcome.COST -> "\nIf what the player's character tries this turn is risky or contested, it works, but at a cost they can see (something lost, noticed, hurt or made worse)."
-                Dice.Outcome.FAILURE -> "\nIf what the player's character tries this turn is risky or contested, it fails: one real cost, and another way stays open. (If nothing they try is risky, ignore this.)"
-            },
             "start" to if (s.turn == 0 && beat != null) "\nThe story opens here: ${beat.goal} Start with the player's character, in the first lines; bring the others in one or two at a time.\n" else "",
             "length" to settings.length,
             "style_rules" to prompts.config(if (settings.firmStyleRules) "style_rules_firm.md" else "style_rules_positive.md").orEmpty().trim(),
