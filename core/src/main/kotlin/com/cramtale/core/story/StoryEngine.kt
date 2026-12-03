@@ -1028,7 +1028,7 @@ class StoryEngine(
             "opening" to if (s.openingsThisSession > 0 && beat != null) "\n(This beat was planned so a practised point can come up naturally. Don't force it.)\n" else "",
             "fixes" to recentSlips(),
             // simple mode's hidden roll: drawn once with the packet (a reroll keeps it); the narrator decides whether anything was at risk
-            "luck" to if (!settings.simple || t.player.isNullOrBlank()) "" else when (dice.roll(0, bonus = 2).outcome) {
+            "luck" to if (!settings.simple || t.player.isNullOrBlank()) "" else when (dice.roll(0, bonus = 3).outcome) {
                 Dice.Outcome.SUCCESS -> "\nIf what the player's character tries this turn is risky or contested, it works cleanly."
                 Dice.Outcome.COST -> "\nIf what the player's character tries this turn is risky or contested, it works, but at a cost they can see (something lost, noticed, hurt or made worse)."
                 Dice.Outcome.FAILURE -> "\nIf what the player's character tries this turn is risky or contested, it fails: one real cost, and another way stays open. (If nothing they try is risky, ignore this.)"
