@@ -1102,6 +1102,7 @@ class StoryEngine(
     private fun voiceProblems(d: Draft, t: PendingTurn): List<CheckResult> = runCatching {
         val o = json(call("voice", Models.CHECKS, Prompts.fill(prompts.prompt("voice"), mapOf(
             "player" to playerPublic(), "message" to (t.player ?: "(none: the player only continued)"), "passage" to d.passage,
+            "others" to (state.characterNames() + state.scene().present).distinct().joinToString("、").ifEmpty { "nobody named yet" },
         )), listOf(Msg(Role.USER, "Check.")), schema = VOICE_SCHEMA, maxTokens = 500))
         val a = o.optJSONArray("violations") ?: return@runCatching emptyList()
         (0 until a.length()).map { a.getJSONObject(it) }.mapNotNull { v ->

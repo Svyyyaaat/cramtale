@@ -103,6 +103,7 @@ prompts/setup.md	03fd69c92b10fbb6
 prompts/setup.md	0acb34b3488eed22
 prompts/setup.md	0c3396807b55d55c
 prompts/setup.md	196314d1d41b6f57
+prompts/setup.md	1cb87f6a84896a48
 prompts/setup.md	29b8272ec6d5035d
 prompts/setup.md	3516944cc6d37b19
 prompts/setup.md	3b40aaa2f11be44b
@@ -124,6 +125,7 @@ prompts/simple.md	9590734b03604248
 prompts/simple.md	9c90f8410f90ac0f
 prompts/simple_turn.md	6e4288a794a1499d
 prompts/simple_turn.md	8eba5327cca6626c
+prompts/simple_turn.md	9ad7042665449a17
 prompts/style_picker.md	9cca079d4411fee2
 prompts/style_picker.md	bd9d51280ffbb58c
 prompts/summary.md	729ce6b9ae001da3
@@ -138,6 +140,7 @@ prompts/turn.md	91471f3418aa19b3
 prompts/turn.md	97c0bf7181ec4d96
 prompts/turn.md	cc15a8969ef26c28
 prompts/turn.md	d5e3f3900235197c
+prompts/voice.md	a170ea905812b0ec
 prompts/voice.md	a53bf5e6a536d144
 prompts/writer.md	027d76da958cbec5
 prompts/writer.md	05347385409ebbf5
