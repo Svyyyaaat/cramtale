@@ -13,6 +13,12 @@ Place: {{place}}. Present: {{present}}.
 ### Open threads
 {{journal}}
 
+### Pressures in the world (what happens when each runs out)
+{{clocks}}
+
+### Owed and due
+{{consequences}}
+
 ### Review words
 {{due_words}}
 {{due_aim}}
