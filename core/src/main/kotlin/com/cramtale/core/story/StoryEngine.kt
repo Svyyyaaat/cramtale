@@ -797,6 +797,9 @@ class StoryEngine(
                 "(what they won, a reveal, someone's thanks or respect, a new way open) before any new trouble; no cost, nothing taken back."
             recent.size == 2 && recent.all { it == Dice.Outcome.FAILURE.name } -> " Two failures in a row: this passage gives them a foothold " +
                 "(a lucky break, an ally's help, a new way in, a clue from what went wrong)."
+            // costs pile up too: two rolls without a clean win and the player feels their effort counts for nothing
+            recent.size == 2 && recent.none { it == Dice.Outcome.SUCCESS.name } -> " The last two rolls both cost the player's character something: " +
+                "this passage, what they've gained so far pays off visibly (someone concedes, thanks or follows them, a way opens) before any new pressure."
             else -> ""
         }
         // five passages or more in one place: the scene moves on (a cut, a chase, someone arrives and changes it)
@@ -804,8 +807,15 @@ class StoryEngine(
         val restless = if (stayed >= 5) " The story has stayed at ${s.place} for $stayed passages: this passage moves it (to a new place, " +
             "or someone or something arrives and changes the scene for good)." else ""
         // every fourth turn, whatever else is going on, the scene gives the character's own gifts something to do
-        if (s.quietTurns < 2) return ((if (s.turn > 0 && s.turn % 4 == 0) "This passage, put a problem or a chance in front of the player's " +
-            "character that their own ability, skill, companion or belonging (from the premise and the record) could plainly change. Put it on the page as part of the scene; never point it out." else "") + aftermath + restless).trim()
+        val spine = when {
+            s.turn > 0 && s.turn % 4 == 0 -> "This passage, put a problem or a chance in front of the player's " +
+                "character that their own ability, skill, companion or belonging (from the premise and the record) could plainly change. Put it on the page as part of the scene; never point it out."
+            // in between, the premise's own strangeness comes back, so the story's spine never drops out of play
+            s.turn % 4 == 2 -> "This passage, the premise's central mystery or strange element (the thing the story is about) is back in view: " +
+                "someone wants something from it, it changes, or a new trace of it turns up. Not a recap: something new about it."
+            else -> ""
+        }
+        if (s.quietTurns < 2) return (spine + aftermath + restless).trim()
         val clock = state.clocks().filter { it.filled < it.size }.maxByOrNull { it.filled.toDouble() / it.size }
         val moved = clock?.let { c -> state.apply(listOf(StateOp.AdvanceClock(c.name, 1))); "${c.name} moved to ${c.filled + 1}/${c.size} (when full: ${c.whenFull})" }
         state.save(state.scene().also { it.quietTurns = 0 })

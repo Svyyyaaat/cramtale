@@ -10,8 +10,8 @@ import kotlin.random.Random
  */
 class Dice(val random: Random = Random.Default) {
     enum class Outcome(val label: String, val instruction: String) {
-        SUCCESS("success", "The action works as intended."),
-        COST("success at a cost", "The action works, but something is lost, spent, noticed or made worse. Choose a cost that fits the scene and keep it."),
+        SUCCESS("success", "The action works fully, as intended, and the win lands in this passage: what they wanted happens and stays. No new trouble, threat or cost in this passage; let the people there react to the win."),
+        COST("success at a cost", "The action works, and what they wanted happens; but one thing is lost, spent, noticed or made worse. One small cost that fits the scene, kept; the gain itself stands and is not undone."),
         FAILURE("failure", "The action fails. One thing closes: a door, a chance, someone's patience; what they're after stays reachable another way. The story moves on from it; it is not undone or retried for free."),
     }
 
