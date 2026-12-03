@@ -28,7 +28,7 @@ private const val USAGE = """cramtale CLI (matcher calibration)
   analyze      --jmdict <db> --deck <deck.jsonl> [--lists <dir>] [--threshold N]
                [--new-suspended-unknown] [--no-studied-suspended] <text file | ->
   play         --dir DIR [--jmdict <db> --deck <deck.jsonl>] [--seed TEXT] [--files a.md,b.txt]
-               [--claude-code yes] [--script replies.txt] [--chapter-turns N] [--simple yes]
+               [--claude-code yes] [--script replies.txt] [--chapter-turns N] [--simple no]
                Play a story in the terminal. With a deck, review words come from it (a stand-in for Anki's due
                list: studied words, fresh each session) and unknown words are checked as on the phone.
                --files: text files for a new story (lore, character sheets), as in the app.
@@ -349,7 +349,7 @@ private fun play(o: Opts) {
         val counted = a.words().filter { s -> s.status(policy, lists).let { it != Status.IGNORED && it != Status.NAME } }
         counted.size to counted.filter { s -> s.status(policy, lists) in setOf(Status.UNKNOWN, Status.DECK_NEW) && s.deck.none { it.word in reviewing } }.map { it.lemma }
     } }
-    val settings = com.cramtale.core.story.StoryEngine.Settings(chapterTurns = o.named["--chapter-turns"]?.toInt() ?: 30, simple = o.named["--simple"] == "yes")
+    val settings = com.cramtale.core.story.StoryEngine.Settings(chapterTurns = o.named["--chapter-turns"]?.toInt() ?: 30, simple = o.named["--simple"] != "no")
     val e = com.cramtale.core.story.StoryEngine(dir, llm, costs, "cli", unknown, settings = settings)
     e.onCall = { purpose -> System.err.println("  … $purpose") }
     if (!e.isSetUp()) {

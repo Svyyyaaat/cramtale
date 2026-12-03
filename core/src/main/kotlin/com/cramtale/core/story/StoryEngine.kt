@@ -1062,9 +1062,9 @@ class StoryEngine(
         val first = retry(3) { parseDraft(call("writer", Models.WRITER, system.first().text, messages, schema = WRITER_SCHEMA,
             maxTokens = 10000, cacheSystem = true, extraSystem = system.drop(1), onPassage = { onDraft("writing", it, false) }), t) }
         onDraft("writing", first.passage, true)
-        // a plain roleplay turn: what the narrator wrote is the passage (cheap checks are only logged)
-        if (settings.simple) return first.copy(checks = cheapChecks(first.passage))
-        val problems = problems(first, t)
+        // a plain roleplay turn: what the narrator wrote is the passage, unless it's too long for a phone
+        val problems = if (settings.simple) listOfNotNull(lengthProblem(first.passage)) else problems(first, t)
+        if (settings.simple && problems.isEmpty()) return first.copy(checks = cheapChecks(first.passage))
         if (problems.isEmpty()) return first.copy(checks = first.checks + CheckResult("all checks", true, ""))
         val raw = JSONObject().put("passage", first.passage).put("used", JSONArray(first.used.map { JSONObject().put("word", it.first).put("form", it.second) }))
             .put("grammar", JSONArray(first.grammar)).toString()
@@ -1081,13 +1081,26 @@ class StoryEngine(
     private fun parseDraft(text: String, t: PendingTurn): Draft {
         val o = json(text)
         check(o.optString("passage").isNotBlank()) { "the writer returned an empty passage" }
-        val passage = o.getString("passage").trim()
+        val passage = dropEcho(o.getString("passage").trim(), t.player)
         val used = o.optJSONArray("used")?.let { a ->
             (0 until a.length()).map { a.getJSONObject(it) }.map { it.optString("word") to it.optString("form") }
         }.orEmpty().filter { (w, f) -> f.isNotBlank() && f in passage && t.pool.words.any { it.word == w } }
         val grammar = o.optJSONArray("grammar")?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty()
             .filter { g -> t.pool.grammar.any { it.id == g } }
         return Draft(passage, used, grammar, emptyList(), false)
+    }
+
+    /** A passage that opens by repeating the player's own line: that line is the player's, already on screen. */
+    internal fun dropEcho(passage: String, player: String?): String {
+        val said = player?.trim()?.takeIf { it.isNotEmpty() } ?: return passage
+        val lines = passage.lines()
+        val n = lines.takeWhile { l -> l.isBlank() || (l.trim().length >= 2 && said.contains(l.trim())) }.size
+        return if (n == 0 || n == lines.size) passage else lines.drop(n).joinToString("\n").trim()
+    }
+
+    private fun lengthProblem(passage: String): CheckResult? = passage.count { !it.isWhitespace() }.let { n ->
+        if (n <= settings.maxChars) null else CheckResult("length", false,
+            "The passage is $n characters; cut it to under ${settings.maxChars * 4 / 5}: drop description, repeated beats and lines that don't move the scene, keep the ending where the player decides.")
     }
 
     private fun cheapChecks(passage: String): List<CheckResult> {
@@ -1141,10 +1154,7 @@ class StoryEngine(
         }
         bannedHits(d.passage).forEach { out += CheckResult("banned phrase", false, "Rewrite this sentence without its stock phrase: $it") }
         // on a phone, for a learner, a long passage is a wall: cut it rather than ask for less next time
-        d.passage.count { !it.isWhitespace() }.let { n ->
-            if (n > settings.maxChars) out += CheckResult("length", false,
-                "The passage is $n characters; cut it to under ${settings.maxChars * 4 / 5}: drop description, repeated beats and lines that don't move the scene, keep the ending where the player decides.")
-        }
+        lengthProblem(d.passage)?.let { out += it }
         // the leak check and the judge read the same draft independently: side by side
         val (leaked, judged) = both(
             { leaks(d, t) },

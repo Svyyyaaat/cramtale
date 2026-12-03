@@ -86,7 +86,7 @@ class StoryControllerTest {
         again.start()
         assertEquals(shown, again.current!!.passage.text)
         assertEquals(writes, fake.sent("writer").size)
-        assertEquals("one session, not one per open", 1, fake.sent("director").size)
+        assertEquals("simple mode plans no beats", 0, fake.sent("director").size)
     }
 
     @Test
