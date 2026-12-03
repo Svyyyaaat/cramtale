@@ -1027,6 +1027,8 @@ class StoryEngine(
                 t.pool.weakPoints.map { "correct form of: $it" }).joinToString("\n") { "- $it" }.ifEmpty { "none this turn" },
             "opening" to if (s.openingsThisSession > 0 && beat != null) "\n(This beat was planned so a practised point can come up naturally. Don't force it.)\n" else "",
             "fixes" to recentSlips(),
+            // every third passage, the player's own gift gets an opening (the narrator alone lets it fade)
+            "gift" to if (settings.simple && s.turn > 0 && s.turn % 3 == 0) "\nThis passage: give the player's character's own gift (their power, skill, companion or belonging, from what's established about them) an opening: a problem or chance it could plainly change. Don't name it or suggest it; just make the opening exist.\n" else "",
             "start" to if (s.turn == 0 && beat != null) "\nThe story opens here: ${beat.goal} Start with the player's character, in the first lines; bring the others in one or two at a time.\n" else "",
             "length" to settings.length,
             "style_rules" to prompts.config(if (settings.firmStyleRules) "style_rules_firm.md" else "style_rules_positive.md").orEmpty().trim(),
